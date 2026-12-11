@@ -66,6 +66,16 @@ async def test_transient_timeout_logs_fault_retry_and_success() -> None:
     assert succeeded, names
 
 
+async def test_happy_run_logs_exactly_one_agent_succeeded_per_agent() -> None:
+    config = ChaosConfig(hang_seconds=1.0, agents={})
+    with capture_logs([structlog.contextvars.merge_contextvars]) as logs:
+        result = await run_pipeline(make_profile(), _deps(config), run_id="run-happy")
+
+    assert result.report.success is True
+    for agent in ("planner", "training", "nutrition", "recovery"):
+        assert len(_events(logs, "agent_succeeded", agent)) == 1, agent
+
+
 async def test_permanent_primary_failure_logs_fallback_used() -> None:
     config = ChaosConfig(
         hang_seconds=1.0,

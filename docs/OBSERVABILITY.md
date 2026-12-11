@@ -50,8 +50,8 @@ Date: 2026-12-11. Code state: commit `47151e0`. The lines below are copied verba
 Reading it: the nutrition worker gets `chaos_fault_injected` (timeout on call 1), then `agent_retry` after
 a 0.54 s backoff, then `agent_succeeded` with `attempt: 2`. The status in the report is `retried_ok`.
 
-Note: the planner's `agent_succeeded` line appears twice in a run (once from the agent runner, once from the planner
-graph node). This is a known quirk and is not fixed yet.
+Note: every agent logs `agent_succeeded` exactly once per successful run. The agent runner (`run_agent`) is the single
+source of agent events, and a test in `tests/failure/test_log_events.py` checks this for a happy run.
 
 ## Run reports in `runs/`
 

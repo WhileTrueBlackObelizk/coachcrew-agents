@@ -100,7 +100,6 @@ def make_planner_node(deps: GraphDeps) -> NodeFn:
                     "error": f"planner failed after all fallbacks: {error}",
                     "agent_records": {"planner": outcome.record},
                 }
-            logger.info("agent_succeeded", agent="planner", attempt=outcome.record.attempts)
             planner_output: PlannerOutput = outcome.value
             return {"planner_output": planner_output, "agent_records": {"planner": outcome.record}}
         try:
