@@ -67,3 +67,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** When the evaluator finds a rule violation, only one section is usually wrong. Re-running all three workers would cost LLM calls and could change sections that were already valid.
 - **Decision:** The evaluator returns feedback per section. The router sends a `Send` packet only to the workers named in that feedback, with the feedback in their input. Sections without feedback keep their previous result. At most 2 revision rounds (setting `max_revision_rounds`, default 2), then the plan is accepted with warnings.
 - **Why:** Fewer LLM calls, valid sections stay stable, and the report shows exactly which section was revised and how often.
+
+## D-012 Timeout is applied per attempt, inside the retry loop
+
+- **Context:** A provider can hang. A timeout around the whole retry loop would cut the remaining attempts short, while no timeout would let one hanging call block the run.
+- **Decision:** `with_timeout` wraps each single LLM call. The retry loop wraps that timed call, so every attempt gets its own time limit. A timed-out call raises `LLMTimeoutError`, which is retryable.
+- **Why:** A slow first attempt does not use up the budget of the later attempts, and each timeout is logged as one attempt. The behavior is easy to test with a short timeout (0.05 s) and a fake sleep.
