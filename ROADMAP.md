@@ -65,7 +65,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 47. `test(failure): test degraded-plan output and RunReport statuses`
 
 ## M6 — Fault injection (chaos)
-- [ ] 48. `feat(chaos): add ChaosLLMClient with timeout, exception and rate-limit faults`
+- [x] 48. `feat(chaos): add ChaosLLMClient with timeout, exception and rate-limit faults`
 - [ ] 49. `feat(chaos): add invalid-JSON, schema-violation, empty and slow-response faults`
 - [ ] 50. `feat(chaos): add deterministic "fail first N attempts" mode and seeded random mode`
 - [ ] 51. `feat(chaos): load chaos config from YAML and CLI flag --chaos`
