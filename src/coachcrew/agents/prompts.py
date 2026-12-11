@@ -4,6 +4,7 @@ Privacy: `profile_summary` never includes `ClientProfile.notes`. Free text is no
 in this demo (see docs/DECISIONS.md, D-009).
 """
 
+from coachcrew.models.planner import WorkerTask
 from coachcrew.models.profile import ClientProfile
 
 PLANNER_SYSTEM = (
@@ -59,3 +60,11 @@ def feedback_block(feedback: str | None) -> str:
 def join_blocks(*blocks: str) -> str:
     """Join prompt blocks with blank lines. Empty blocks are skipped."""
     return "\n\n".join(block for block in blocks if block)
+
+
+def task_block(task: WorkerTask) -> str:
+    lines = ["Your sub-task:", task.instructions]
+    if task.constraints:
+        lines.append("Constraints:")
+        lines.extend(f"- {constraint}" for constraint in task.constraints)
+    return "\n".join(lines)

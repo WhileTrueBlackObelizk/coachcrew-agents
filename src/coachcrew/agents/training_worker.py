@@ -1,6 +1,12 @@
 """Training worker: writes the 4-week training plan."""
 
-from coachcrew.agents.prompts import TRAINING_SYSTEM, feedback_block, join_blocks, profile_summary
+from coachcrew.agents.prompts import (
+    TRAINING_SYSTEM,
+    feedback_block,
+    join_blocks,
+    profile_summary,
+    task_block,
+)
 from coachcrew.llm.base import LLMClient, LLMRequest
 from coachcrew.llm.structured import complete_structured, schema_prompt
 from coachcrew.models.plan import TrainingPlan
@@ -28,14 +34,6 @@ def _requirements(profile: ClientProfile) -> str:
     return "\n".join(lines)
 
 
-def _task_block(task: WorkerTask) -> str:
-    lines = ["Your sub-task:", task.instructions]
-    if task.constraints:
-        lines.append("Constraints:")
-        lines.extend(f"- {constraint}" for constraint in task.constraints)
-    return "\n".join(lines)
-
-
 async def run_training_worker(
     llm: LLMClient,
     profile: ClientProfile,
@@ -47,7 +45,7 @@ async def run_training_worker(
     """Ask the model for a training plan and return it validated against `TrainingPlan`."""
     prompt = join_blocks(
         "Client profile:\n" + profile_summary(profile),
-        _task_block(task),
+        task_block(task),
         _requirements(profile),
         feedback_block(feedback),
         schema_prompt(TrainingPlan),
