@@ -1,4 +1,4 @@
-.PHONY: install lint typecheck test check format
+.PHONY: install lint typecheck test check format api
 
 install:
 	uv sync
@@ -17,3 +17,6 @@ check: lint typecheck test
 
 format:
 	uv run ruff format .
+
+api:
+	uv run uvicorn coachcrew.api:app --reload

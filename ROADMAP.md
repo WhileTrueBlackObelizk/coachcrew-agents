@@ -83,7 +83,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 61. `docs: add OBSERVABILITY.md with real log excerpts copied from actual runs`
 
 ## M8 — API, human approval, extras
-- [ ] 62. `feat(api): add FastAPI app with /health and POST /plan returning plan + RunReport`
+- [x] 62. `feat(api): add FastAPI app with /health and POST /plan returning plan + RunReport`
 - [ ] 63. `test(api): add API tests including a failing-worker request`
 - [ ] 64. `feat(graph): add optional human approval step with checkpointing (interrupt/resume)`
 - [ ] 65. `test(graph): test approval, rejection and resume`
