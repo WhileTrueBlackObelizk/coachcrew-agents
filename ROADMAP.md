@@ -1,0 +1,99 @@
+# ROADMAP
+
+Numbered checklist. One item = at least one commit (items may be split into several commits, never dropped).
+Tick an item (`[x]`) in the same commit that completes it. Work packages for executing these steps:
+[docs/work-packages/](docs/work-packages/README.md).
+
+## M0 — Setup
+- [x] 1. `chore: initialize repository with .gitignore, LICENSE and README stub`
+- [x] 1a. `docs: add spec.md, ROADMAP.md and work packages` (planning step, moved before code)
+- [ ] 2. `chore: add pyproject.toml with uv and src layout`
+- [ ] 3. `chore: configure ruff, mypy and pytest (incl. pytest-asyncio)`
+- [ ] 4. `ci: add GitHub Actions workflow`
+- [ ] 5. `feat(config): add settings and .env.example`
+- [ ] 6. `feat(logging): add structured JSON logging with run_id context`
+- [ ] 7. `docs: add DECISIONS.md and LEARNING_NOTES.md` (spec.md and ROADMAP.md came with 1a)
+
+## M1 — Domain models and deterministic rules
+- [ ] 8. `feat(models): add ClientProfile model with validation`
+- [ ] 9. `feat(models): add TrainingPlan, NutritionPlan and RecoveryPlan models`
+- [ ] 10. `feat(models): add RunReport, AgentStatus and EvaluatorVerdict models`
+- [ ] 11. `docs(examples): add example client profiles`
+- [ ] 12. `feat(rules): add training rules (days vs availability, rest days, volume bounds)`
+- [ ] 13. `feat(rules): add limitation/injury exclusion rules`
+- [ ] 14. `feat(rules): add nutrition range rules (configurable, no medical claims)`
+- [ ] 15. `test(rules): add unit tests for all rules incl. edge cases`
+
+## M2 — LLM layer
+- [ ] 37. `feat(resilience): add error taxonomy (retryable vs non-retryable)` (moved here: the LLM layer raises these errors)
+- [ ] 16. `feat(llm): add LLMClient interface and response types`
+- [ ] 17. `feat(llm): add FakeLLMClient with scripted responses`
+- [ ] 18. `feat(llm): add Ollama client`
+- [ ] 19. `feat(llm): add optional API client selected via .env`
+- [ ] 20. `feat(llm): add structured-output helper with Pydantic validation and repair-once strategy`
+- [ ] 21. `test(llm): test structured-output validation failures`
+
+## M3 — Agents (happy path first)
+- [ ] 22. `feat(agents): add planner agent producing sub-tasks and constraints`
+- [ ] 23. `feat(agents): add training worker`
+- [ ] 24. `feat(agents): add nutrition worker`
+- [ ] 25. `feat(agents): add recovery/mobility worker`
+- [ ] 26. `feat(agents): add aggregator merging worker outputs`
+- [ ] 27. `feat(agents): add evaluator using deterministic rules`
+- [ ] 28. `feat(agents): add optional LLM-judge criteria to the evaluator`
+- [ ] 29. `test(agents): test each agent node with FakeLLM`
+
+## M4 — LangGraph orchestration
+- [ ] 30. `feat(graph): define typed graph state with reducers for parallel results`
+- [ ] 31. `feat(graph): build planner → parallel workers → aggregator → evaluator graph`
+- [ ] 32. `feat(graph): add evaluator feedback loop with max 2 revision rounds and targeted routing`
+- [ ] 33. `feat(graph): export Mermaid diagram`
+- [ ] 34. `feat(cli): add coachcrew plan command`
+- [ ] 35. `test(graph): add happy-path and evaluator-loop integration tests`
+- [ ] 36. `docs: add README skeleton with graph diagram; tag v0.1.0-happy-path`
+
+## M5 — Resilience (the core)
+- [ ] 38. `feat(resilience): add retry with exponential backoff and jitter`
+- [ ] 39. `test(resilience): test retry counts and backoff using a fake clock`
+- [ ] 40. `feat(resilience): add per-agent timeout`
+- [ ] 41. `test(resilience): test timeout behavior`
+- [ ] 42. `feat(resilience): add fallback chain (smaller model → deterministic template)`
+- [ ] 43. `feat(fallbacks): add rule-based template generators per worker`
+- [ ] 44. `feat(resilience): add optional circuit breaker`
+- [ ] 45. `feat(graph): wrap all agent nodes in shared run_agent resilience wrapper`
+- [ ] 46. `feat(graph): implement graceful degradation and partial plans`
+- [ ] 47. `test(failure): test degraded-plan output and RunReport statuses`
+
+## M6 — Fault injection (chaos)
+- [ ] 48. `feat(chaos): add ChaosLLMClient with timeout, exception and rate-limit faults`
+- [ ] 49. `feat(chaos): add invalid-JSON, schema-violation, empty and slow-response faults`
+- [ ] 50. `feat(chaos): add deterministic "fail first N attempts" mode and seeded random mode`
+- [ ] 51. `feat(chaos): load chaos config from YAML and CLI flag --chaos`
+- [ ] 52. `docs(examples): add chaos configs`
+- [ ] 53. `test(failure): add failure matrix (each worker × each fault type)`
+- [ ] 54. `test(failure): add multi-fault and all-workers-down scenarios`
+- [ ] 55. `test(failure): test planner failure produces clear non-silent error`
+- [ ] 56. `feat(scripts): add run_failure_matrix.py printing a status table from real runs`
+
+## M7 — Observability
+- [ ] 57. `feat(observability): add per-run trace context and structured events (start, retry, fallback, degrade)`
+- [ ] 58. `feat(observability): write run report JSON to runs/ directory`
+- [ ] 59. `feat(observability): add optional LangSmith or OpenTelemetry tracing behind env flag`
+- [ ] 60. `test(observability): test log events for a failing run`
+- [ ] 61. `docs: add OBSERVABILITY.md with real log excerpts copied from actual runs`
+
+## M8 — API, human approval, extras
+- [ ] 62. `feat(api): add FastAPI app with /health and POST /plan returning plan + RunReport`
+- [ ] 63. `test(api): add API tests including a failing-worker request`
+- [ ] 64. `feat(graph): add optional human approval step with checkpointing (interrupt/resume)`
+- [ ] 65. `test(graph): test approval, rejection and resume`
+- [ ] 66. `feat(scripts): add benchmark_parallel.py comparing parallel vs sequential wall time (measured only)`
+
+## M9 — Docs, packaging, release
+- [ ] 67. `docs: write FAILURE_HANDLING.md (scenarios, policies, real example logs)`
+- [ ] 68. `docs: write ARCHITECTURE.md and finalize README with Mermaid diagrams`
+- [ ] 69. `docs: add README demo section (CLI output of a normal run and a chaos run)`
+- [ ] 70. `build: add Dockerfile and docker-compose`
+- [ ] 71. `ci: add coverage threshold and failure-matrix job`
+- [ ] 72. `docs: add COSTS.md and disclaimer section`
+- [ ] 73. `chore(release): prepare v1.0.0 changelog`
