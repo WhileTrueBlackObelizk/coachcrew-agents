@@ -57,7 +57,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 39. `test(resilience): test retry counts and backoff using a fake clock`
 - [x] 40. `feat(resilience): add per-agent timeout`
 - [x] 41. `test(resilience): test timeout behavior`
-- [ ] 42. `feat(resilience): add fallback chain (smaller model → deterministic template)`
+- [x] 42. `feat(resilience): add fallback chain (smaller model → deterministic template)`
 - [ ] 43. `feat(fallbacks): add rule-based template generators per worker`
 - [ ] 44. `feat(resilience): add optional circuit breaker`
 - [ ] 45. `feat(graph): wrap all agent nodes in shared run_agent resilience wrapper`

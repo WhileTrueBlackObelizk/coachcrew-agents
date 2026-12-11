@@ -23,7 +23,7 @@ Short records of small implementation decisions. Format: context, decision, why.
 ## D-004 own small retry helper instead of tenacity
 
 - **Context:** Retries with backoff are needed in M5 for LLM calls.
-- **Decision:** Write a small retry helper in `resilience/retry.py` (to be implemented in M5) instead of using `tenacity`.
+- **Decision:** Write a small retry helper in `resilience/retry.py` instead of using `tenacity`.
 - **Why:** The helper is about 30 lines, takes an injectable `sleep` and random generator, so tests run without waiting. The owner can explain every line in an interview.
 
 ## D-005 work packages executed by small models
