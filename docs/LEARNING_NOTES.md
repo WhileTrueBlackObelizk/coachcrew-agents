@@ -17,3 +17,9 @@ Plain-language notes on what was built and why. Written in German.
 - **Beispielprofile als Testdaten:** Die fiktiven Profile in `examples/profiles/` sind gleichzeitig Testdaten und später Demo-Eingaben für die CLI, die bei jedem Testlauf validiert werden.
 - **Regeln als reine Funktionen:** Jede Regel bekommt einen Plan und ein Profil und gibt eine Liste von Verstößen zurück. Bei fehlerhaften Plänen wirft sie keine Ausnahme, sondern meldet das Problem. So lassen sich die Regeln ohne LLM und ohne Netz testen.
 - **Konfigurierbare Ernährungsgrenzen:** Kalorien- und Proteingrenzen stehen in `NutritionRanges` mit allgemeinen Standardwerten. Die Regeln prüfen nur Rechnung und Bereiche und machen keine medizinischen Aussagen.
+
+## M2 — LLM layer
+
+- **Schnittstelle statt konkreter Clients:** Agenten sprechen nur mit dem Protokoll `LLMClient` (Name und `complete`). Fake-, Ollama- und API-Client sind dadurch austauschbar, und die Tests laufen ohne Netz.
+- **Fake-Client mit festen Antworten:** Pro Agent steht eine Liste von Antworten fest, Fehler sind als Ausnahmen eingeplant. So lassen sich Erfolg, Fehler und Wiederholungen reproduzierbar testen, ohne echtes Modell und ohne Kosten.
+- **Einmal reparieren statt endlos fragen:** Ungültiges JSON bekommt genau einen Reparaturversuch mit der Fehlermeldung. Danach wird der Fehler gemeldet. So bleibt die Zahl der Aufrufe begrenzt und nachvollziehbar.

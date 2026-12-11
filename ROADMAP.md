@@ -31,7 +31,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [ ] 18. `feat(llm): add Ollama client`
 - [ ] 19. `feat(llm): add optional API client selected via .env`
 - [x] 20. `feat(llm): add structured-output helper with Pydantic validation and repair-once strategy`
-- [ ] 21. `test(llm): test structured-output validation failures`
+- [x] 21. `test(llm): test structured-output validation failures`
 
 ## M3 — Agents (happy path first)
 - [ ] 22. `feat(agents): add planner agent producing sub-tasks and constraints`

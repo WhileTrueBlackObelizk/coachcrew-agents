@@ -37,3 +37,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** The evaluator checks every plan against fixed rules (training days vs. availability, limitations, nutrition ranges) and sends the problems back to the workers.
 - **Decision:** Each rule is a pure function `check_*(plan, profile) -> list[RuleViolation]`. It never raises for a bad plan, it reports the problem. Nutrition bounds are passed in as a `NutritionRanges` model.
 - **Why:** Pure functions are easy to test offline with small factories. Returning a list (not raising) lets one run report all problems at once, and the same list can be sent back to the workers as feedback.
+
+## D-007 Repair-once strategy for invalid structured output
+
+- **Context:** Models sometimes answer with text that is not JSON, or with JSON that does not match the expected schema. Agents need a validated Pydantic object.
+- **Decision:** `complete_structured` makes one call and validates the answer. If the answer is invalid JSON or violates the schema, it sends exactly one repair request. The repair prompt contains the original prompt, the error and the invalid answer. An empty answer is not repaired. If the repair fails, its error is raised.
+- **Why:** One repair fixes most format slips and costs at most one extra call. More retries would add cost and latency for the same kind of error. The call count is fixed and easy to test with `FakeLLMClient`.
