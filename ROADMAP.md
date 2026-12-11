@@ -41,7 +41,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 26. `feat(agents): add aggregator merging worker outputs`
 - [x] 27. `feat(agents): add evaluator using deterministic rules`
 - [x] 28. `feat(agents): add optional LLM-judge criteria to the evaluator`
-- [ ] 29. `test(agents): test each agent node with FakeLLM`
+- [x] 29. `test(agents): test each agent node with FakeLLM`
 
 ## M4 — LangGraph orchestration
 - [ ] 30. `feat(graph): define typed graph state with reducers for parallel results`

@@ -25,3 +25,11 @@ Plain-language notes on what was built and why. Written in German.
 - **Einmal reparieren statt endlos fragen:** Ungültiges JSON bekommt genau einen Reparaturversuch mit der Fehlermeldung. Danach wird der Fehler gemeldet. So bleibt die Zahl der Aufrufe begrenzt und nachvollziehbar.
 - **Direkt per HTTP statt Anbieter-SDKs:** Die API-Clients rufen Anthropic und OpenAI direkt mit `httpx` auf. Das braucht weniger Abhängigkeiten, alle Fehler landen über dieselbe Zuordnung in unseren Fehlerklassen, und die Tests laufen ohne Netz mit `httpx.MockTransport`.
 - **Schlüssel bleibt aus Fehlermeldungen:** Der API-Schlüssel wird nur im Header gesendet. Fehlermeldungen nennen den Anbieter und den HTTP-Status, aber nie den Schlüssel oder den Antworttext des Anbieters. Ein Test prüft das.
+
+## M3 — Agents
+
+- **Planer und drei Worker:** Der Planer teilt die Aufgabe in Teilaufgaben für Training, Ernährung und Erholung. Die drei Worker laufen parallel und schreiben je einen Abschnitt des Plans, sodass die Schritte klar voneinander getrennt sind.
+- **Aggregator ohne Modell:** Der Aggregator fügt die Ergebnisse nur zusammen. Fehlt ein Abschnitt, wird er als `unavailable` markiert und der Gesamtplan als degradiert gekennzeichnet, statt still unvollständig zu wirken.
+- **Evaluator als festes Prüftor:** Die deterministischen Regeln entscheiden, ob ein Plan angenommen, zur Überarbeitung zurückgeschickt oder mit Warnungen akzeptiert wird. Nur Abschnitte aus einer Modellantwort bekommen Feedback, Vorlagen nicht.
+- **Begrenzte Überarbeitungsrunden:** Nach der letzten erlaubten Runde wird nicht mehr zurückgeschickt, sondern mit Warnungen akzeptiert. So endet die Schleife immer.
+- **Judge nur als Hinweis:** Der LLM-Judge bewertet Stimmigkeit und Verlauf, beeinflusst aber die Entscheidung nicht (siehe D-010). Die Regeln bleiben die einzige Torwache.
