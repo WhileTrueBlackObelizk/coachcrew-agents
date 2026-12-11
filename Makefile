@@ -1,4 +1,4 @@
-.PHONY: install lint typecheck test check format api
+.PHONY: install lint typecheck test coverage check format api
 
 install:
 	uv sync
@@ -12,6 +12,9 @@ typecheck:
 
 test:
 	uv run pytest -q
+
+coverage:
+	uv run pytest --cov=coachcrew --cov-report=term-missing -q
 
 check: lint typecheck test
 
