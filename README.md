@@ -96,6 +96,70 @@ uv run pytest
 Use `--json` for the full result, `--provider` to override `LLM_PROVIDER`, and `--chaos FILE` to inject faults
 (see [examples/chaos/README.md](examples/chaos/README.md)). Each run is saved to `runs/` unless you pass `--no-save`.
 
+## Demo
+
+Both runs use the offline fake provider (no keys, no network). The output is the terminal output of
+`coachcrew plan` (stdout), copied verbatim with `COLUMNS=100` and `NO_COLOR=1`. The JSON log lines on stderr
+are left out. `Duration ms` differs from run to run.
+
+Demo GIF: coming soon (see [docs/DEMO.md](docs/DEMO.md)).
+
+### Before: a normal run
+
+```bash
+COLUMNS=100 NO_COLOR=1 uv run coachcrew plan examples/profiles/beginner.json --no-save
+```
+
+```text
+                              Agents                               
+┏━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━┓
+┃ Agent     ┃ Status ┃ Attempts ┃ Duration ms ┃ Fallback ┃ Errors ┃
+┡━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━┩
+│ planner   │ ok     │ 1        │ 1.1         │ none     │        │
+│ training  │ ok     │ 1        │ 1.5         │ none     │        │
+│ nutrition │ ok     │ 1        │ 0.7         │ none     │        │
+│ recovery  │ ok     │ 1        │ 0.6         │ none     │        │
+│ evaluator │ ok     │ 0        │ 0.1         │ none     │        │
+└───────────┴────────┴──────────┴─────────────┴──────────┴────────┘
+Verdict: accepted (round 0, 0 violation(s))
+Training days per week: 3
+Daily kcal target: 2350
+Rest days per week: 4
+Section sources: training=llm, nutrition=llm, recovery=llm
+Success: True, degraded: False
+```
+
+### After: a chaos run (nutrition times out on every model)
+
+```bash
+AGENT_TIMEOUT_SECONDS=1 COLUMNS=100 NO_COLOR=1 uv run coachcrew plan examples/profiles/beginner.json --chaos examples/chaos/nutrition_down.yaml --no-save
+```
+
+```text
+Chaos mode: 1 agent(s) affected (seed=42)
+                                               Agents                                               
+┏━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Agent     ┃ Status   ┃ Attempts ┃ Duration ms ┃ Fallback ┃ Errors                                ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ planner   │ ok       │ 1        │ 1.1         │ none     │                                       │
+│ training  │ ok       │ 1        │ 1.5         │ none     │                                       │
+│ nutrition │ degraded │ 6        │ 9180.6      │ template │ LLMTimeoutError: nutrition timed out  │
+│           │          │          │             │          │ after 1.0s; LLMTimeoutError:          │
+│           │          │          │             │          │ nutrition timed out after 1.0s        │
+│ recovery  │ ok       │ 1        │ 0.7         │ none     │                                       │
+│ evaluator │ ok       │ 0        │ 0.1         │ none     │                                       │
+└───────────┴──────────┴──────────┴─────────────┴──────────┴───────────────────────────────────────┘
+Verdict: accepted (round 0, 0 violation(s))
+Training days per week: 3
+Daily kcal target: 2350
+Rest days per week: 4
+Section sources: training=llm, nutrition=template, recovery=llm
+Success: True, degraded: True
+```
+
+The nutrition worker uses all 6 attempts (3 on the primary model, 3 on the fallback model) and then the template.
+The plan is still delivered, with `degraded: True`. See [docs/FAILURE_HANDLING.md](docs/FAILURE_HANDLING.md).
+
 ## Project structure
 
 ```
