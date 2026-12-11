@@ -41,3 +41,9 @@ Plain-language notes on what was built and why. Written in German.
 - **Bedingte Kanten für Entscheidungen:** Nach dem Planer und nach dem Evaluator entscheidet eine Routing-Funktion, wohin es geht. Ein Fehler im Planer beendet den Lauf, und der Evaluator schickt nur die markierten Abschnitte zurück.
 - **Schleife mit fester Obergrenze:** Die Überarbeitung läuft höchstens zweimal. Danach wird mit Warnungen akzeptiert, sodass der Graph immer endet.
 - **Diagramm aus dem Code:** Das Mermaid-Diagramm wird aus dem kompilierten Graphen exportiert und nicht von Hand gezeichnet. So zeigt es immer den tatsächlich gebauten Ablauf.
+
+## M5 — Resilience
+
+- **Fallback-Kette statt harter Fehler:** Scheitert das Hauptmodell, probiert der Agent zuerst ein kleineres Modell und danach eine feste Vorlage. Jeder Fehler wird gesammelt, sodass im Laufbericht sichtbar bleibt, welche Stufe gegriffen hat.
+- **Regelbasierte Vorlagen als letzte Stufe:** Die Vorlagen entstehen aus dem Profil ohne LLM und halten dieselben Regeln ein wie die Modelle. Auch ohne Modell kommt so ein geprüfter Plan heraus. Sie sind allgemeine Bildungsbeispiele und keine Ernährungs- oder Trainingsberatung.
+- **Circuit Breaker gegen wiederholte Fehler:** Nach einer Reihe von Fehlern lässt der Breaker keine Aufrufe mehr durch, damit ein ausgefallener Anbieter nicht bei jedem Lauf wartet. Nach einer Pause wird genau ein Versuch erlaubt. Gelingt er, schließt sich der Breaker wieder, sonst wartet er erneut.
