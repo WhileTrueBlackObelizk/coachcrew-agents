@@ -1,11 +1,7 @@
 """Tests for run_agent: status mapping, attempts, fallback levels, timeouts and the breaker."""
 
 import asyncio
-from collections.abc import Iterator
 from typing import Any
-
-import pytest
-import structlog
 
 from coachcrew.llm.base import LLMClient, LLMRequest
 from coachcrew.llm.fake_client import FakeLLMClient
@@ -14,14 +10,6 @@ from coachcrew.resilience.circuit_breaker import CircuitBreaker
 from coachcrew.resilience.errors import ConfigurationError, LLMConnectionError
 from coachcrew.resilience.retry import RetryPolicy
 from coachcrew.resilience.runner import AgentRuntime, run_agent
-
-
-@pytest.fixture(autouse=True)
-def _reset_logging() -> Iterator[None]:
-    """Earlier tests may leave structlog bound to a closed stream. Use the default output here."""
-    structlog.reset_defaults()
-    yield
-    structlog.reset_defaults()
 
 
 class FakeSleep:
