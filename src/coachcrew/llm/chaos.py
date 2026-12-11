@@ -14,10 +14,8 @@ import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from coachcrew.llm.base import LLMClient, LLMRequest, LLMResponse
-from coachcrew.logging_setup import get_logger
+from coachcrew.observability.events import log_event
 from coachcrew.resilience.errors import ConfigurationError, LLMTimeoutError, RateLimitError
-
-logger = get_logger()
 
 FaultType = Literal[
     "timeout", "exception", "rate_limit", "invalid_json", "schema_violation", "empty", "slow"
@@ -86,9 +84,7 @@ class ChaosLLMClient:
             return await self._inner.complete(request)
 
         self.injected.append((agent, call_number, spec.fault))
-        logger.warning(
-            "chaos_fault_injected", agent=agent, fault=spec.fault, call_number=call_number
-        )
+        log_event("chaos_fault_injected", agent=agent, fault=spec.fault, call_number=call_number)
         return await self._apply(spec, request)
 
     def _should_inject(self, agent: str, spec: AgentChaos, call_number: int) -> bool:

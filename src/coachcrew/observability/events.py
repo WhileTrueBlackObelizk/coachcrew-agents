@@ -29,6 +29,7 @@ KNOWN_EVENTS: dict[str, str] = {
     "evaluator_verdict": "info",
     "revision_requested": "warning",
     "chaos_fault_injected": "warning",
+    "tracing_disabled": "warning",
 }
 REDACTED = "[REDACTED]"
 logger = get_logger()

@@ -18,6 +18,7 @@ Events are only written through `log_event` (see `src/coachcrew/observability/ev
 | `circuit_open` | warning | `agent` |
 | `evaluator_verdict` | info | `decision`, `round`, `violations` |
 | `chaos_fault_injected` | warning | `agent`, `fault`, `call_number` (chaos mode only) |
+| `tracing_disabled` | warning | `reason` (LANGSMITH_TRACING is set but no API key; tracing stays off) |
 
 Rules for every field:
 
