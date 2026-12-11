@@ -38,7 +38,7 @@ One WP = a few commits = roughly one ROADMAP block.
 4. **One commit per listed step**, in the listed order, with exactly the listed message (Conventional
    Commits, English). Every commit message ends with a blank line and these two trailer lines:
    ```
-   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
    Claude-Session: https://claude.ai/code/session_012JiDVSvKLHxGmAvN6omrNW
    ```
    Use `git commit -F <file>` or a heredoc so the trailers are preserved.
