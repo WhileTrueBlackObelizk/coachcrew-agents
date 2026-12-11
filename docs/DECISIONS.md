@@ -1,0 +1,33 @@
+# Decisions
+
+Short records of small implementation decisions. Format: context, decision, why.
+
+## D-001 uv + hatchling src layout
+
+- **Context:** The project needs a reproducible Python 3.12 environment and a clear package layout.
+- **Decision:** Use `uv` for dependencies and running commands (`uv.lock` is committed), `hatchling` as build backend, and code under `src/coachcrew/`.
+- **Why:** One tool covers venv, lock file and runs. The src layout stops tests from importing the working copy by accident.
+
+## D-002 pydantic-settings for config
+
+- **Context:** Settings come from environment variables and a local `.env` file, with types and validation.
+- **Decision:** A single `Settings` class (`pydantic-settings`), created fresh by `get_settings()`. Secrets are `SecretStr`.
+- **Why:** Invalid values fail at startup with a clear error. `SecretStr` keeps keys out of `repr` and logs. No global cache, so tests can pass their own values.
+
+## D-003 structlog JSON logs with redaction
+
+- **Context:** Runs must be traceable by `run_id`, and logs must never contain API keys or client notes.
+- **Decision:** `structlog` writes one JSON object per line to stderr. A processor replaces the values of keys containing `api_key`, `token`, `secret`, `password` or `notes`.
+- **Why:** JSON lines are easy to filter and parse. Redaction happens in one place, so each log call does not have to remember it.
+
+## D-004 own small retry helper instead of tenacity
+
+- **Context:** Retries with backoff are needed in M5 for LLM calls.
+- **Decision:** Write a small retry helper in `resilience/retry.py` (to be implemented in M5) instead of using `tenacity`.
+- **Why:** The helper is about 30 lines, takes an injectable `sleep` and random generator, so tests run without waiting. The owner can explain every line in an interview.
+
+## D-005 work packages executed by small models
+
+- **Context:** The repo is built step by step, with each work package (WP) run in a fresh session with minimal context.
+- **Decision:** Planning lives in `docs/work-packages/` (rules, contracts, one file per WP). Each WP lists its commits, messages and done criteria.
+- **Why:** Small, self-contained tasks are easy to review, and the contracts keep names and signatures consistent across sessions.
