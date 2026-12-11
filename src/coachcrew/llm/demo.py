@@ -1,81 +1,50 @@
 """Built-in demo answers so that `LLM_PROVIDER=fake` works end to end without a model.
 
-The answers are fixed and ignore the client profile. They only prove that the pipeline runs
-and that the output matches the schemas. WP12 replaces the worker answers with the
-profile-aware templates.
+The worker answers come from the rule-based templates in `coachcrew.fallbacks`, built for one
+fixed demo profile. The request has no profile object, so the answers ignore the real client
+profile. They only prove that the pipeline runs offline and that the output matches the schemas.
 """
 
 from collections.abc import Callable
 
 from pydantic import BaseModel
 
+from coachcrew.fallbacks import nutrition_template, recovery_template, training_template
 from coachcrew.llm.base import LLMRequest
-from coachcrew.models.plan import (
-    Exercise,
-    Meal,
-    MobilityRoutine,
-    NutritionPlan,
-    RecoveryPlan,
-    TrainingDay,
-    TrainingPlan,
-    TrainingWeek,
-)
+from coachcrew.models.plan import NutritionPlan, RecoveryPlan, TrainingPlan
 from coachcrew.models.planner import PlannerOutput, WorkerTask
+from coachcrew.models.profile import ClientProfile
 from coachcrew.models.verdict import JudgeResult
 from coachcrew.resilience.errors import ConfigurationError
 
-TRAINING_DAYS = (1, 3, 5)  # every other day, the rest are rest days
-
-
-def _exercises() -> list[Exercise]:
-    return [
-        Exercise(name="Goblet squat", sets=3, reps="8-10", rest_seconds=90),
-        Exercise(name="Push-up", sets=3, reps="8-12", rest_seconds=60),
-        Exercise(name="Dumbbell row", sets=3, reps="10-12", rest_seconds=60),
-    ]
+# A fictional beginner with 3 training days and no limitations or diet.
+DEMO_PROFILE = ClientProfile(
+    client_id="demo-client",
+    age=35,
+    sex=None,
+    weight_kg=80.0,
+    height_cm=180.0,
+    goal="general_fitness",
+    fitness_level="beginner",
+    available_days=3,
+    session_minutes=60,
+    equipment=["dumbbells"],
+    limitations=[],
+    dietary_preferences=[],
+    notes="",
+)
 
 
 def _training_plan() -> TrainingPlan:
-    weeks = []
-    for week in range(1, 5):
-        days = []
-        for day in range(1, 8):
-            if day in TRAINING_DAYS:
-                days.append(
-                    TrainingDay(
-                        day=day, is_rest_day=False, focus="Full body", exercises=_exercises()
-                    )
-                )
-            else:
-                days.append(TrainingDay(day=day, is_rest_day=True, focus="Rest"))
-        weeks.append(TrainingWeek(week=week, days=days))
-    return TrainingPlan(weeks=weeks)
+    return training_template(DEMO_PROFILE)
 
 
 def _nutrition_plan() -> NutritionPlan:
-    # 4*120 + 4*220 + 9*70 = 1990 kcal, within 10 % of the 2000 kcal target.
-    return NutritionPlan(
-        daily_kcal_target=2000,
-        protein_g=120,
-        carbs_g=220,
-        fat_g=70,
-        sample_meals=[
-            Meal(name="Oats with berries", kcal=600, protein_g=25, carbs_g=90, fat_g=15),
-            Meal(name="Rice bowl with tofu", kcal=700, protein_g=50, carbs_g=80, fat_g=25),
-            Meal(name="Potato and lentil stew", kcal=700, protein_g=45, carbs_g=50, fat_g=30),
-        ],
-    )
+    return nutrition_template(DEMO_PROFILE)
 
 
 def _recovery_plan() -> RecoveryPlan:
-    return RecoveryPlan(
-        rest_days_per_week=2,
-        sleep_hours_target=8.0,
-        mobility_routines=[
-            MobilityRoutine(name="Hip and hamstring stretch", minutes=10, focus_areas=["hips"]),
-            MobilityRoutine(name="Thoracic rotation", minutes=8, focus_areas=["upper_back"]),
-        ],
-    )
+    return recovery_template(DEMO_PROFILE)
 
 
 def _planner_output() -> PlannerOutput:
