@@ -64,3 +64,8 @@ Plain-language notes on what was built and why. Written in German.
 - **Ereignisse mit fester Liste:** Alle Ereignisnamen stehen in einer Liste, und `log_event` lehnt unbekannte Namen ab. Tippfehler fallen in den Tests auf und nicht erst in einem Dashboard.
 - **Ein Laufbericht als Datei:** Jeder Lauf schreibt Plan und Bericht als JSON in `runs/`, ohne das Kundenprofil. So bleibt ein Lauf auch nach dem Ende nachvollziehbar, ohne dass Notizen des Kunden auf der Festplatte landen.
 - **Tracing nur auf Wunsch:** LangSmith ist ein optionales Extra und wird nur über Umgebungsvariablen eingeschaltet. Ohne Schlüssel bleibt es aus, und der Schlüssel wird nie geloggt.
+
+## M8 — API & Approval
+
+- **Eine Route, ein Lauf:** `POST /plan` ruft dieselbe Pipeline wie die CLI auf. Die API hat keine eigene Logik, deshalb gibt es nur eine Stelle, an der Pläne entstehen.
+- **Fehlgeschlagener Lauf ist kein Serverfehler:** Ein Lauf, der keinen Plan liefert, antwortet mit HTTP 200 und `report.success = false`. Der Grund steht im Bericht, und HTTP 500 bliebe für echte Programmfehler reserviert.
