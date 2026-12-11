@@ -8,7 +8,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 1. `chore: initialize repository with .gitignore, LICENSE and README stub`
 - [x] 1a. `docs: add spec.md, ROADMAP.md and work packages` (planning step, moved before code)
 - [x] 2. `chore: add pyproject.toml with uv and src layout`
-- [ ] 3. `chore: configure ruff, mypy and pytest (incl. pytest-asyncio)`
+- [x] 3. `chore: configure ruff, mypy and pytest (incl. pytest-asyncio)`
 - [ ] 4. `ci: add GitHub Actions workflow`
 - [ ] 5. `feat(config): add settings and .env.example`
 - [ ] 6. `feat(logging): add structured JSON logging with run_id context`
