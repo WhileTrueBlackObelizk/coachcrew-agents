@@ -15,7 +15,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 7. `docs: add DECISIONS.md and LEARNING_NOTES.md` (spec.md and ROADMAP.md came with 1a)
 
 ## M1 — Domain models and deterministic rules
-- [ ] 8. `feat(models): add ClientProfile model with validation`
+- [x] 8. `feat(models): add ClientProfile model with validation`
 - [ ] 9. `feat(models): add TrainingPlan, NutritionPlan and RecoveryPlan models`
 - [ ] 10. `feat(models): add RunReport, AgentStatus and EvaluatorVerdict models`
 - [ ] 11. `docs(examples): add example client profiles`
