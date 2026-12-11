@@ -79,7 +79,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 57. `feat(observability): add per-run trace context and structured events (start, retry, fallback, degrade)`
 - [x] 58. `feat(observability): write run report JSON to runs/ directory`
 - [x] 59. `feat(observability): add optional LangSmith or OpenTelemetry tracing behind env flag`
-- [ ] 60. `test(observability): test log events for a failing run`
+- [x] 60. `test(observability): test log events for a failing run`
 - [ ] 61. `docs: add OBSERVABILITY.md with real log excerpts copied from actual runs`
 
 ## M8 — API, human approval, extras
