@@ -8,11 +8,13 @@ from pydantic import BaseModel, ConfigDict
 from coachcrew.graph.build import build_graph
 from coachcrew.graph.deps import GraphDeps
 from coachcrew.logging_setup import bind_run_id, clear_run_context, get_logger
-from coachcrew.models.plan import FullPlan
+from coachcrew.models.plan import SECTIONS, FullPlan
 from coachcrew.models.profile import ClientProfile
-from coachcrew.models.run_report import RunReport
+from coachcrew.models.run_report import AgentStatus, RunReport
 
 logger = get_logger()
+# Worker statuses that mark the whole run as degraded in the report.
+DEGRADED_WORKER_STATUSES = {AgentStatus.DEGRADED, AgentStatus.FAILED, AgentStatus.TIMED_OUT}
 
 
 class PipelineResult(BaseModel):
@@ -50,8 +52,13 @@ async def run_pipeline(
         plan: FullPlan | None = state.get("plan")
         error = state.get("error")
         success = plan is not None and error is None
-        degraded = plan.degraded if plan is not None else False
         agents = state.get("agent_records", {})
+        worker_degraded = any(
+            agents[section].status in DEGRADED_WORKER_STATUSES
+            for section in SECTIONS
+            if section in agents
+        )
+        degraded = (plan.degraded if plan is not None else False) or worker_degraded
         report = RunReport(
             run_id=run_id,
             started_at=started_at,

@@ -2,6 +2,14 @@
 
 Each factory closes over `GraphDeps` and returns an async node. A node returns only the keys it
 changes; LangGraph merges them into the state using the reducers in `graph/state.py`.
+
+Degradation policy (see DECISIONS D-013):
+- The planner is required. If all its levels fail, the node sets `error` and the run ends.
+- Workers are degradable. A section is "template" or "unavailable" in the plan, and the plan is
+  marked degraded with a warning. The other sections are still returned.
+- A worker that fails completely during a revision round keeps its earlier result. The aggregator
+  adds a warning for it.
+- The evaluator makes no LLM call. It always writes an "evaluator" record with status OK.
 """
 
 import time
@@ -22,7 +30,7 @@ from coachcrew.graph.deps import GraphDeps
 from coachcrew.graph.state import GraphState
 from coachcrew.llm.base import LLMClient
 from coachcrew.logging_setup import get_logger
-from coachcrew.models.plan import Section, SectionSource, WorkerResult
+from coachcrew.models.plan import SECTIONS, Section, SectionSource, WorkerResult
 from coachcrew.models.planner import PlannerOutput, WorkerTask
 from coachcrew.models.profile import ClientProfile
 from coachcrew.models.run_report import AgentRecord, AgentStatus
@@ -89,7 +97,7 @@ def make_planner_node(deps: GraphDeps) -> NodeFn:
             if outcome.value is None:
                 error = (outcome.record.errors or ["no answer"])[-1]
                 return {
-                    "error": f"planner failed: {error}",
+                    "error": f"planner failed after all fallbacks: {error}",
                     "agent_records": {"planner": outcome.record},
                 }
             logger.info("agent_succeeded", agent="planner", attempt=outcome.record.attempts)
@@ -107,7 +115,10 @@ def make_planner_node(deps: GraphDeps) -> NodeFn:
                 duration_ms=_elapsed_ms(started),
                 errors=[error],
             )
-            return {"error": f"planner failed: {error}", "agent_records": {"planner": record}}
+            return {
+                "error": f"planner failed after all fallbacks: {error}",
+                "agent_records": {"planner": record},
+            }
         logger.info("agent_succeeded", agent="planner", attempt=1)
         record = AgentRecord(
             agent="planner",
@@ -145,7 +156,7 @@ def make_worker_node(section: Section, deps: GraphDeps) -> NodeFn:
                 errors=[error],
             )
             unavailable = WorkerResult(section=section, source="unavailable")
-            return {"worker_results": {section: unavailable}, "agent_records": {section: failed}}
+            return _worker_update(section, feedback, unavailable, failed)
         logger.info("agent_succeeded", agent=section, attempt=1)
         ok = AgentRecord(
             agent=section,
@@ -153,7 +164,7 @@ def make_worker_node(section: Section, deps: GraphDeps) -> NodeFn:
             attempts=1,
             duration_ms=_elapsed_ms(started),
         )
-        return {"worker_results": {section: result}, "agent_records": {section: ok}}
+        return _worker_update(section, feedback, result, ok)
 
     return worker_node
 
@@ -186,7 +197,37 @@ async def _worker_via_runtime(
         template=lambda: _template_result(section, profile),
     )
     result = _worker_result_from_outcome(section, outcome)
-    return {"worker_results": {section: result}, "agent_records": {section: outcome.record}}
+    return _worker_update(section, feedback, result, outcome.record)
+
+
+def _worker_update(
+    section: Section, feedback: str | None, result: WorkerResult, record: AgentRecord
+) -> dict[str, Any]:
+    """State update for one worker.
+
+    A worker gets feedback only in a revision round, and a section is only revised after it had a
+    real result. So a complete failure in a revision round keeps that earlier result: the worker
+    writes only its record, and the reducer leaves the stored result in place.
+    """
+    if result.source == "unavailable" and feedback is not None:
+        return {"agent_records": {section: record}}
+    return {"worker_results": {section: result}, "agent_records": {section: record}}
+
+
+def _kept_sections(state: GraphState) -> list[str]:
+    """Sections that were asked to revise in this round, failed, and kept their earlier result."""
+    kept: list[str] = []
+    records = state.get("agent_records", {})
+    results = state.get("worker_results", {})
+    for section in SECTIONS:
+        if section not in state.get("pending_feedback", {}):
+            continue
+        record = records.get(section)
+        result = results.get(section)
+        failed = record is not None and record.status in {AgentStatus.FAILED, AgentStatus.TIMED_OUT}
+        if failed and result is not None and result.source != "unavailable":
+            kept.append(section)
+    return kept
 
 
 def make_aggregator_node(deps: GraphDeps) -> NodeFn:
@@ -194,6 +235,14 @@ def make_aggregator_node(deps: GraphDeps) -> NodeFn:
 
     async def aggregator_node(state: GraphState) -> dict[str, Any]:
         plan = aggregate(state["profile"].client_id, state.get("worker_results", {}))
+        kept = _kept_sections(state)
+        if kept:
+            warnings = [
+                f"{section}: revision failed, kept the previous version" for section in kept
+            ]
+            plan = plan.model_copy(
+                update={"degraded": True, "warnings": [*plan.warnings, *warnings]}
+            )
         return {"plan": plan}
 
     return aggregator_node
@@ -210,10 +259,21 @@ async def _judge_or_none(deps: GraphDeps, plan: Any) -> JudgeResult | None:
         return None
 
 
+def _evaluator_record(started: float) -> AgentRecord:
+    """The evaluator makes no LLM call, so its record has zero attempts."""
+    return AgentRecord(
+        agent="evaluator",
+        status=AgentStatus.OK,
+        attempts=0,
+        duration_ms=_elapsed_ms(started),
+    )
+
+
 def make_evaluator_node(deps: GraphDeps) -> NodeFn:
     """Deterministic rules (plus optional judge) decide accept, revise or accept with warnings."""
 
     async def evaluator_node(state: GraphState) -> dict[str, Any]:
+        started = time.perf_counter()
         plan = state.get("plan")
         if plan is None:
             return {"error": "evaluator: no plan to check"}
@@ -241,7 +301,12 @@ def make_evaluator_node(deps: GraphDeps) -> NodeFn:
                 "verdict": verdict,
                 "pending_feedback": verdict.feedback,
                 "revision_round": verdict.round + 1,
+                "agent_records": {"evaluator": _evaluator_record(started)},
             }
-        return {"verdict": verdict, "pending_feedback": {}}
+        return {
+            "verdict": verdict,
+            "pending_feedback": {},
+            "agent_records": {"evaluator": _evaluator_record(started)},
+        }
 
     return evaluator_node

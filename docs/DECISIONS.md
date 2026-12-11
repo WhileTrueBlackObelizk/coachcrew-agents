@@ -73,3 +73,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** A provider can hang. A timeout around the whole retry loop would cut the remaining attempts short, while no timeout would let one hanging call block the run.
 - **Decision:** `with_timeout` wraps each single LLM call. The retry loop wraps that timed call, so every attempt gets its own time limit. A timed-out call raises `LLMTimeoutError`, which is retryable.
 - **Why:** A slow first attempt does not use up the budget of the later attempts, and each timeout is logged as one attempt. The behavior is easy to test with a short timeout (0.05 s) and a fake sleep.
+
+## D-013 Planner is required, workers degrade, failed revisions keep the old section
+
+- **Context:** After all LLM levels and the template have failed, the run must still say clearly what happened. Without a plan there is nothing to return, but one failed section should not hide the other two.
+- **Decision:** The planner is required: if all its levels fail, the run ends with `success=false` and an explicit `error`. Workers are degradable: a section comes from the template (`template`) or is missing (`unavailable`), the plan is marked `degraded` with a warning, and the other sections are still returned. If a worker fails completely during a revision round, the earlier result of that section is kept and the plan gets a warning. `RunReport.degraded` is true when the plan is degraded or a worker ended as DEGRADED, FAILED or TIMED_OUT.
+- **Why:** The owner can explain each outcome in one sentence, and a partial plan is still useful. A revision that fails never replaces a valid section with nothing.
