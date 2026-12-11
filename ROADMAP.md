@@ -53,7 +53,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 36. `docs: add README skeleton with graph diagram; tag v0.1.0-happy-path`
 
 ## M5 — Resilience (the core)
-- [ ] 38. `feat(resilience): add retry with exponential backoff and jitter`
+- [x] 38. `feat(resilience): add retry with exponential backoff and jitter`
 - [ ] 39. `test(resilience): test retry counts and backoff using a fake clock`
 - [ ] 40. `feat(resilience): add per-agent timeout`
 - [ ] 41. `test(resilience): test timeout behavior`
