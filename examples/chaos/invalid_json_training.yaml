@@ -1,0 +1,10 @@
+# Training worker returns text that is not JSON on its first call only.
+# Expected: the repair call in the structured-output helper fixes the answer (status ok).
+enabled: true
+seed: 42
+hang_seconds: 5
+apply_to_fallback: false
+agents:
+  training:
+    fault: invalid_json
+    fail_first_n: 1

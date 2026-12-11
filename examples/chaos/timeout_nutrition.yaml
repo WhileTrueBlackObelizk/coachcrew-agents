@@ -1,0 +1,10 @@
+# Nutrition worker times out on its first attempt only.
+# Expected: the retry succeeds, so the nutrition section is produced by the primary model (retried_ok).
+enabled: true
+seed: 42
+hang_seconds: 5
+apply_to_fallback: false
+agents:
+  nutrition:
+    fault: timeout
+    fail_first_n: 1

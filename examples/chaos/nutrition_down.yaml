@@ -1,0 +1,10 @@
+# Nutrition worker times out on every attempt, including the fallback model.
+# Expected: the deterministic nutrition template is used and the plan is marked degraded.
+enabled: true
+seed: 42
+hang_seconds: 5
+apply_to_fallback: true
+agents:
+  nutrition:
+    fault: timeout
+    probability: 1.0

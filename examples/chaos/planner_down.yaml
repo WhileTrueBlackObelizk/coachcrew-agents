@@ -1,0 +1,10 @@
+# Planner crashes on every attempt, including the fallback model.
+# Expected: the run fails explicitly with "planner failed", and no worker is called.
+enabled: true
+seed: 42
+hang_seconds: 5
+apply_to_fallback: true
+agents:
+  planner:
+    fault: exception
+    probability: 1.0

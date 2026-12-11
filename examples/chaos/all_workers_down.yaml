@@ -1,0 +1,16 @@
+# All three workers crash on every attempt, including the fallback model.
+# Expected: all three sections come from templates and the plan is degraded.
+enabled: true
+seed: 42
+hang_seconds: 5
+apply_to_fallback: true
+agents:
+  training:
+    fault: exception
+    probability: 1.0
+  nutrition:
+    fault: exception
+    probability: 1.0
+  recovery:
+    fault: exception
+    probability: 1.0

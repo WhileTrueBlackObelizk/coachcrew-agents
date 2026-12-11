@@ -1,0 +1,16 @@
+# All three workers get random faults with a 30 % chance per call. The seed makes every run identical.
+# Expected: a mix of retried, fallback and template sections; the run still produces a plan.
+enabled: true
+seed: 7
+hang_seconds: 5
+apply_to_fallback: false
+agents:
+  training:
+    fault: exception
+    probability: 0.3
+  nutrition:
+    fault: rate_limit
+    probability: 0.3
+  recovery:
+    fault: invalid_json
+    probability: 0.3
