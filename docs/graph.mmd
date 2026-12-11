@@ -1,0 +1,31 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	planner(planner)
+	training(training)
+	nutrition(nutrition)
+	recovery(recovery)
+	aggregator(aggregator)
+	evaluator(evaluator)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> planner;
+	aggregator --> evaluator;
+	evaluator -.-> __end__;
+	evaluator -.-> nutrition;
+	evaluator -.-> recovery;
+	evaluator -.-> training;
+	nutrition --> aggregator;
+	planner -.-> __end__;
+	planner -.-> nutrition;
+	planner -.-> recovery;
+	planner -.-> training;
+	recovery --> aggregator;
+	training --> aggregator;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
