@@ -20,7 +20,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 10. `feat(models): add RunReport, AgentStatus and EvaluatorVerdict models`
 - [x] 11. `docs(examples): add example client profiles`
 - [x] 12. `feat(rules): add training rules (days vs availability, rest days, volume bounds)`
-- [ ] 13. `feat(rules): add limitation/injury exclusion rules`
+- [x] 13. `feat(rules): add limitation/injury exclusion rules`
 - [ ] 14. `feat(rules): add nutrition range rules (configurable, no medical claims)`
 - [ ] 15. `test(rules): add unit tests for all rules incl. edge cases`
 
