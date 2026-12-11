@@ -53,6 +53,12 @@ async def run_nutrition_worker(
         feedback_block(feedback),
         schema_prompt(NutritionPlan),
     )
-    request = LLMRequest(agent="nutrition", system=NUTRITION_SYSTEM, prompt=prompt, attempt=attempt)
+    request = LLMRequest(
+        agent="nutrition",
+        system=NUTRITION_SYSTEM,
+        prompt=prompt,
+        attempt=attempt,
+        profile=profile.model_copy(update={"notes": ""}),
+    )
     plan, _ = await complete_structured(llm, request, NutritionPlan)
     return plan

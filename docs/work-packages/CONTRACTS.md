@@ -185,7 +185,7 @@ def sanitize_error(exc: BaseException, max_len: int = 200) -> str   # "<ClassNam
 
 ```python
 # llm/base.py
-class LLMRequest(BaseModel): agent: str; system: str; prompt: str; model: str | None = None; temperature: float = 0.2; attempt: int = 1
+class LLMRequest(BaseModel): agent: str; system: str; prompt: str; model: str | None = None; temperature: float = 0.2; attempt: int = 1; profile: ClientProfile | None = None  # only read by the fake demo provider; agents pass it without notes
 class LLMResponse(BaseModel): text: str; model: str; input_tokens: int | None = None; output_tokens: int | None = None; latency_ms: float = 0.0
 class LLMClient(Protocol):
     name: str

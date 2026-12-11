@@ -97,3 +97,18 @@ def test_demo_training_plan_has_four_weeks_of_seven_days() -> None:
 def test_demo_unknown_agent_is_a_configuration_error() -> None:
     with pytest.raises(ConfigurationError):
         demo_response(LLMRequest(agent="unknown", system="s", prompt="p"))
+
+
+def test_demo_response_uses_profile_from_request() -> None:
+    from coachcrew.llm.base import LLMRequest
+    from coachcrew.llm.demo import demo_response
+    from coachcrew.models.plan import TrainingPlan
+    from tests.factories import make_profile
+
+    profile = make_profile(available_days=5, limitations=["knee"])
+    request = LLMRequest(agent="training", system="s", prompt="p", profile=profile)
+    plan = TrainingPlan.model_validate_json(demo_response(request))
+    training_days = [d for d in plan.weeks[0].days if not d.is_rest_day]
+    assert len(training_days) == 5
+    tags = {t for d in training_days for e in d.exercises for t in e.tags}
+    assert "knee_load_high" not in tags

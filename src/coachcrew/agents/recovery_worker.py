@@ -53,6 +53,12 @@ async def run_recovery_worker(
         feedback_block(feedback),
         schema_prompt(RecoveryPlan),
     )
-    request = LLMRequest(agent="recovery", system=RECOVERY_SYSTEM, prompt=prompt, attempt=attempt)
+    request = LLMRequest(
+        agent="recovery",
+        system=RECOVERY_SYSTEM,
+        prompt=prompt,
+        attempt=attempt,
+        profile=profile.model_copy(update={"notes": ""}),
+    )
     plan, _ = await complete_structured(llm, request, RecoveryPlan)
     return plan

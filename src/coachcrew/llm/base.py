@@ -8,6 +8,8 @@ from typing import Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict
 
+from coachcrew.models.profile import ClientProfile
+
 
 class LLMRequest(BaseModel):
     """One call to a model. `agent` names the caller (planner, training, ...)."""
@@ -20,6 +22,9 @@ class LLMRequest(BaseModel):
     model: str | None = None
     temperature: float = 0.2
     attempt: int = 1
+    # Only read by the offline demo provider (fake), so its answers fit the client.
+    # Real providers ignore it. Agents pass a copy without the free-text notes.
+    profile: ClientProfile | None = None
 
 
 class LLMResponse(BaseModel):

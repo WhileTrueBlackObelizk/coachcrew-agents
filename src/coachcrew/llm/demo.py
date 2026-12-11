@@ -1,8 +1,9 @@
 """Built-in demo answers so that `LLM_PROVIDER=fake` works end to end without a model.
 
-The worker answers come from the rule-based templates in `coachcrew.fallbacks`, built for one
-fixed demo profile. The request has no profile object, so the answers ignore the real client
-profile. They only prove that the pipeline runs offline and that the output matches the schemas.
+The worker answers come from the rule-based templates in `coachcrew.fallbacks`, built for the
+client profile that the agent attaches to the request (`LLMRequest.profile`). Without one, a fixed
+demo profile is used. They prove that the pipeline runs offline and that the output matches
+the schemas.
 """
 
 from collections.abc import Callable
@@ -35,19 +36,19 @@ DEMO_PROFILE = ClientProfile(
 )
 
 
-def _training_plan() -> TrainingPlan:
-    return training_template(DEMO_PROFILE)
+def _training_plan(profile: ClientProfile) -> TrainingPlan:
+    return training_template(profile)
 
 
-def _nutrition_plan() -> NutritionPlan:
-    return nutrition_template(DEMO_PROFILE)
+def _nutrition_plan(profile: ClientProfile) -> NutritionPlan:
+    return nutrition_template(profile)
 
 
-def _recovery_plan() -> RecoveryPlan:
-    return recovery_template(DEMO_PROFILE)
+def _recovery_plan(profile: ClientProfile) -> RecoveryPlan:
+    return recovery_template(profile)
 
 
-def _planner_output() -> PlannerOutput:
+def _planner_output(profile: ClientProfile) -> PlannerOutput:
     return PlannerOutput(
         tasks={
             "training": WorkerTask(
@@ -67,12 +68,12 @@ def _planner_output() -> PlannerOutput:
     )
 
 
-_ANSWERS: dict[str, Callable[[], BaseModel]] = {
+_ANSWERS: dict[str, Callable[[ClientProfile], BaseModel]] = {
     "planner": _planner_output,
     "training": _training_plan,
     "nutrition": _nutrition_plan,
     "recovery": _recovery_plan,
-    "judge": lambda: JudgeResult(score=7.0, comments=["demo"]),
+    "judge": lambda _profile: JudgeResult(score=7.0, comments=["demo"]),
 }
 
 
@@ -81,4 +82,4 @@ def demo_response(request: LLMRequest) -> str:
     build = _ANSWERS.get(request.agent)
     if build is None:
         raise ConfigurationError(f"no demo answer for agent '{request.agent}'")
-    return build().model_dump_json()
+    return build(request.profile or DEMO_PROFILE).model_dump_json()

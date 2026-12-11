@@ -42,7 +42,13 @@ async def run_planner(llm: LLMClient, profile: ClientProfile, *, attempt: int = 
         PLANNER_TASK,
         schema_prompt(PlannerOutput),
     )
-    request = LLMRequest(agent="planner", system=PLANNER_SYSTEM, prompt=prompt, attempt=attempt)
+    request = LLMRequest(
+        agent="planner",
+        system=PLANNER_SYSTEM,
+        prompt=prompt,
+        attempt=attempt,
+        profile=profile.model_copy(update={"notes": ""}),
+    )
     output, _ = await complete_structured(llm, request, PlannerOutput)
 
     tasks: dict[str, WorkerTask] = {}

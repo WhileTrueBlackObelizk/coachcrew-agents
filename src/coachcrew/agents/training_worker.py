@@ -50,6 +50,12 @@ async def run_training_worker(
         feedback_block(feedback),
         schema_prompt(TrainingPlan),
     )
-    request = LLMRequest(agent="training", system=TRAINING_SYSTEM, prompt=prompt, attempt=attempt)
+    request = LLMRequest(
+        agent="training",
+        system=TRAINING_SYSTEM,
+        prompt=prompt,
+        attempt=attempt,
+        profile=profile.model_copy(update={"notes": ""}),
+    )
     plan, _ = await complete_structured(llm, request, TrainingPlan)
     return plan
