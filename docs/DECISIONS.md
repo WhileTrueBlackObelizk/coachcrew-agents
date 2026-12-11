@@ -55,3 +55,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** `ClientProfile.notes` is free text and may contain personal details. Agents build prompts from the profile.
 - **Decision:** `profile_summary` lists all profile fields except `notes`. The planner and workers never send `notes` to the LLM in this demo.
 - **Why:** Less personal data leaves the process, and the prompt stays short and predictable. Notes can be added later as an explicit opt-in if a use case needs them.
+
+## D-010 LLM judge is advisory only
+
+- **Context:** The optional LLM judge scores soft criteria (coherence, progression over 4 weeks, clarity) that the deterministic rules cannot check.
+- **Decision:** `run_llm_judge` returns a `JudgeResult` (score 0..10 and comments). The evaluator stores it in the verdict, but the score never changes the decision and never triggers a revision. Only the rules decide.
+- **Why:** A model score is not reliable enough to block or revise a plan. Keeping the rules as the only gate makes the outcome reproducible and easy to explain.

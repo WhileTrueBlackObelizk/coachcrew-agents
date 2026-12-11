@@ -40,7 +40,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 25. `feat(agents): add recovery/mobility worker`
 - [x] 26. `feat(agents): add aggregator merging worker outputs`
 - [x] 27. `feat(agents): add evaluator using deterministic rules`
-- [ ] 28. `feat(agents): add optional LLM-judge criteria to the evaluator`
+- [x] 28. `feat(agents): add optional LLM-judge criteria to the evaluator`
 - [ ] 29. `test(agents): test each agent node with FakeLLM`
 
 ## M4 — LangGraph orchestration
