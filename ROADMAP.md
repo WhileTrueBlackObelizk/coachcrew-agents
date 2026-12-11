@@ -93,7 +93,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 67. `docs: write FAILURE_HANDLING.md (scenarios, policies, real example logs)`
 - [x] 68. `docs: write ARCHITECTURE.md and finalize README with Mermaid diagrams`
 - [x] 69. `docs: add README demo section (CLI output of a normal run and a chaos run)`
-- [ ] 70. `build: add Dockerfile and docker-compose`
+- [x] 70. `build: add Dockerfile and docker-compose`
 - [ ] 71. `ci: add coverage threshold and failure-matrix job`
 - [ ] 72. `docs: add COSTS.md and disclaimer section`
 - [ ] 73. `chore(release): prepare v1.0.0 changelog`

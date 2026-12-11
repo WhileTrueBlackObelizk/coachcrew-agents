@@ -1,0 +1,21 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false   # optional: copy .env.example to .env to override settings
+
+  # Optional local model server. Uncomment, then set LLM_PROVIDER=ollama and
+  # OLLAMA_BASE_URL=http://ollama:11434 in .env, and pull a model once:
+  #   docker compose exec ollama ollama pull llama3.2:3b
+  # ollama:
+  #   image: ollama/ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+
+# volumes:
+#   ollama-data:

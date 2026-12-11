@@ -96,6 +96,15 @@ uv run pytest
 Use `--json` for the full result, `--provider` to override `LLM_PROVIDER`, and `--chaos FILE` to inject faults
 (see [examples/chaos/README.md](examples/chaos/README.md)). Each run is saved to `runs/` unless you pass `--no-save`.
 
+### Docker
+
+```bash
+docker compose up --build     # API on http://localhost:8000 (GET /health, POST /plan)
+```
+
+The image runs the API as a non-root user with the offline fake provider. Put settings in `.env` (optional, see
+`.env.example`); `docker-compose.yml` has a commented `ollama` service for a local model.
+
 ## Demo
 
 Both runs use the offline fake provider (no keys, no network). The output is the terminal output of
