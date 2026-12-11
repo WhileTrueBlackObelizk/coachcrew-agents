@@ -257,9 +257,20 @@ FakeLLM runs measure the pipeline logic, not model quality.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, graph, state, resilience wrapper, LLM layer, approval
 - [docs/FAILURE_HANDLING.md](docs/FAILURE_HANDLING.md): error taxonomy, policies, failure matrix, real logs
 - [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md): log events, run reports, counters, tracing
+- [docs/COSTS.md](docs/COSTS.md): LLM calls per run, reading a run report, cost levers
 - [docs/DECISIONS.md](docs/DECISIONS.md): short records of the implementation decisions
 - [docs/LEARNING_NOTES.md](docs/LEARNING_NOTES.md): plain-language notes on what was built and why (German)
 - [examples/chaos/README.md](examples/chaos/README.md): the chaos scenarios
+
+## Costs
+
+Model calls can cost money when you use a hosted provider. The default provider is `fake`, which makes no calls.
+How to count the calls of a run and what the worst case is: [docs/COSTS.md](docs/COSTS.md).
+
+## Disclaimer
+
+This is an educational demo. The plans are generated from generic templates or a model and are **not medical,
+nutrition or training advice**. Check any plan with a qualified professional before you follow it.
 
 ## Limitations
 
@@ -267,7 +278,7 @@ FakeLLM runs measure the pipeline logic, not model quality.
 - The templates are generic. They are not personalized training or nutrition advice.
 - The example profiles are fictional. No real client data is used or stored.
 - The parallel benchmark uses simulated latency (see `results/benchmark_parallel.md`).
-- The circuit breaker is implemented but not switched on in the CLI or the API.
+- The circuit breaker is off by default. Set `CIRCUIT_BREAKER_ENABLED=true` to use it in the CLI and the API.
 
 ## License
 
