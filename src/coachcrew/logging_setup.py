@@ -14,7 +14,10 @@ SENSITIVE_KEY_PARTS: tuple[str, ...] = ("api_key", "token", "secret", "password"
 def _redact(_: WrappedLogger, __: str, event_dict: EventDict) -> EventDict:
     """Replace the values of sensitive keys with '[REDACTED]'."""
     for key in list(event_dict):
-        if any(part in key.lower() for part in SENSITIVE_KEY_PARTS):
+        lowered = key.lower()
+        if lowered.endswith("_tokens"):  # token counts (input_tokens, ...) are not secrets
+            continue
+        if any(part in lowered for part in SENSITIVE_KEY_PARTS):
             event_dict[key] = "[REDACTED]"
     return event_dict
 

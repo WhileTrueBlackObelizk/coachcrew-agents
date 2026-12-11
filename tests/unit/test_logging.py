@@ -48,3 +48,11 @@ def test_redact_replaces_api_key_and_notes() -> None:
     assert result["notes"] == "[REDACTED]"
     assert result["agent"] == "training"
     assert result["event"] == "agent_started"
+
+
+def test_redact_keeps_token_counts() -> None:
+    from coachcrew.logging_setup import _redact
+
+    result = _redact(None, "info", {"input_tokens": 12, "auth_token": "abc"})  # type: ignore[arg-type]
+    assert result["input_tokens"] == 12
+    assert result["auth_token"] == "[REDACTED]"
