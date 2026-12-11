@@ -16,7 +16,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 
 ## M1 — Domain models and deterministic rules
 - [x] 8. `feat(models): add ClientProfile model with validation`
-- [ ] 9. `feat(models): add TrainingPlan, NutritionPlan and RecoveryPlan models`
+- [x] 9. `feat(models): add TrainingPlan, NutritionPlan and RecoveryPlan models`
 - [ ] 10. `feat(models): add RunReport, AgentStatus and EvaluatorVerdict models`
 - [ ] 11. `docs(examples): add example client profiles`
 - [ ] 12. `feat(rules): add training rules (days vs availability, rest days, volume bounds)`
