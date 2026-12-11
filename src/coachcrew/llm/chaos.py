@@ -70,7 +70,7 @@ class ChaosLLMClient:
         return await self._apply(spec, request)
 
     async def _apply(self, spec: AgentChaos, request: LLMRequest) -> LLMResponse:
-        """Carry out one fault. Faults that are not implemented yet raise NotImplementedError."""
+        """Carry out one injected fault and return or raise the result."""
         if spec.fault == "timeout":
             await asyncio.sleep(self._config.hang_seconds)
             raise LLMTimeoutError("chaos: timed out")
@@ -79,4 +79,17 @@ class ChaosLLMClient:
             raise RuntimeError("chaos: injected crash")
         if spec.fault == "rate_limit":
             raise RateLimitError("chaos: rate limited", retry_after=None)
-        raise NotImplementedError(f"chaos fault '{spec.fault}' is not implemented yet")
+        if spec.fault == "invalid_json":
+            return _fake_answer("chaos: this is not json {")
+        if spec.fault == "schema_violation":
+            return _fake_answer('{"chaos": "schema violation"}')
+        if spec.fault == "empty":
+            return _fake_answer("")
+        # slow: answer late, but with the real client's text (succeeds below the timeout)
+        await asyncio.sleep(spec.delay_seconds)
+        return await self._inner.complete(request)
+
+
+def _fake_answer(text: str) -> LLMResponse:
+    """A response with a faulty text, so the normal parsing code has to deal with it."""
+    return LLMResponse(text=text, model="chaos")
