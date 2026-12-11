@@ -28,7 +28,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 37. `feat(resilience): add error taxonomy (retryable vs non-retryable)` (moved here: the LLM layer raises these errors)
 - [x] 16. `feat(llm): add LLMClient interface and response types`
 - [x] 17. `feat(llm): add FakeLLMClient with scripted responses`
-- [ ] 18. `feat(llm): add Ollama client`
+- [x] 18. `feat(llm): add Ollama client`
 - [ ] 19. `feat(llm): add optional API client selected via .env`
 - [x] 20. `feat(llm): add structured-output helper with Pydantic validation and repair-once strategy`
 - [x] 21. `test(llm): test structured-output validation failures`
