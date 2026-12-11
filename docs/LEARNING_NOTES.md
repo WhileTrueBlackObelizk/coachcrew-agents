@@ -71,3 +71,9 @@ Plain-language notes on what was built and why. Written in German.
 - **Fehlgeschlagener Lauf ist kein Serverfehler:** Ein Lauf, der keinen Plan liefert, antwortet mit HTTP 200 und `report.success = false`. Der Grund steht im Bericht, und HTTP 500 bliebe für echte Programmfehler reserviert.
 - **Pausieren statt Warten:** Die Freigabe läuft über `interrupt()`. Der Graph speichert seinen Zustand unter einer `thread_id`, hält an und setzt erst fort, wenn eine Entscheidung mit `Command(resume=...)` kommt. Die LLM-Aufrufe laufen dabei nicht noch einmal.
 - **Gemessen statt geschätzt:** `scripts/benchmark_parallel.py` vergleicht die Wartezeit des parallelen Graphen mit einem sequentiellen Lauf derselben Aufrufe. Die Zahlen stammen aus einem Lauf mit simulierter Latenz (FakeLLM), nicht von einem echten Modell.
+
+## M9 — Release
+
+- **Eine Grenze mit Begründung:** Die Coverage-Grenze liegt bei 85 Prozent, gemessen wurden 97,4 Prozent. Die Grenze liegt darunter, damit kleine Änderungen nicht daran scheitern. Sie steht im CI-Schritt und nicht in `addopts`, damit lokale Läufe schnell bleiben.
+- **Fehlermatrix als Artefakt:** Der `failure-matrix`-Job läuft nach den Checks und lädt die Tabelle als Datei hoch. So ist sichtbar, wie die Pipeline auf Fehler reagiert, ohne echte API-Kosten.
+- **Kosten als Formel:** `docs/COSTS.md` nennt keine Preise, weil sie sich ändern. Stattdessen zeigt die Formel, wie viele Anfragen ein Lauf höchstens macht, und die Einstellungen, mit denen man sie begrenzt.

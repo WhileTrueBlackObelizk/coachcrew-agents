@@ -1,6 +1,6 @@
 [project]
 name = "coachcrew-agents"
-version = "0.0.1"
+version = "1.0.0"
 description = "A multi-agent pipeline built with LangGraph that turns a client profile into a 4-week training, nutrition and recovery plan, and survives failures visibly."
 readme = "README.md"
 license = "MIT"
