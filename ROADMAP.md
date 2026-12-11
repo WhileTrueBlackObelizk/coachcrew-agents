@@ -49,7 +49,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 32. `feat(graph): add evaluator feedback loop with max 2 revision rounds and targeted routing`
 - [x] 33. `feat(graph): export Mermaid diagram`
 - [x] 34. `feat(cli): add coachcrew plan command`
-- [ ] 35. `test(graph): add happy-path and evaluator-loop integration tests`
+- [x] 35. `test(graph): add happy-path and evaluator-loop integration tests`
 - [ ] 36. `docs: add README skeleton with graph diagram; tag v0.1.0-happy-path`
 
 ## M5 — Resilience (the core)
