@@ -49,3 +49,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** The optional API clients (Anthropic, OpenAI) need one HTTP call each, plus error mapping and retry-after handling.
 - **Decision:** Call both HTTP APIs directly with `httpx.AsyncClient`. Errors are mapped to the CoachCrew error taxonomy in one place per client. The API key is sent only in a header and never appears in error messages.
 - **Why:** No provider SDK dependencies, one uniform error mapping, and tests run offline with `httpx.MockTransport`. The code is short enough for the owner to explain every line.
+
+## D-009 Free-text notes stay out of LLM prompts
+
+- **Context:** `ClientProfile.notes` is free text and may contain personal details. Agents build prompts from the profile.
+- **Decision:** `profile_summary` lists all profile fields except `notes`. The planner and workers never send `notes` to the LLM in this demo.
+- **Why:** Less personal data leaves the process, and the prompt stays short and predictable. Notes can be added later as an explicit opt-in if a use case needs them.

@@ -34,7 +34,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 21. `test(llm): test structured-output validation failures`
 
 ## M3 — Agents (happy path first)
-- [ ] 22. `feat(agents): add planner agent producing sub-tasks and constraints`
+- [x] 22. `feat(agents): add planner agent producing sub-tasks and constraints`
 - [ ] 23. `feat(agents): add training worker`
 - [ ] 24. `feat(agents): add nutrition worker`
 - [ ] 25. `feat(agents): add recovery/mobility worker`
