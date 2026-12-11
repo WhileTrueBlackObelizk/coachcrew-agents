@@ -17,19 +17,29 @@ from coachcrew.models.plan import (
 )
 from coachcrew.models.planner import PlannerOutput, WorkerTask
 from coachcrew.models.profile import ClientProfile, FitnessLevel, Goal
+from coachcrew.models.run_report import AgentRecord, AgentStatus, FallbackLevel, RunReport
+from coachcrew.models.verdict import Decision, EvaluatorVerdict, JudgeResult, RuleViolation
 
 __all__ = [
     "SECTIONS",
+    "AgentRecord",
+    "AgentStatus",
     "ClientProfile",
+    "Decision",
+    "EvaluatorVerdict",
     "Exercise",
+    "FallbackLevel",
     "FitnessLevel",
     "FullPlan",
     "Goal",
+    "JudgeResult",
     "Meal",
     "MobilityRoutine",
     "NutritionPlan",
     "PlannerOutput",
     "RecoveryPlan",
+    "RuleViolation",
+    "RunReport",
     "Section",
     "SectionSource",
     "TrainingDay",
