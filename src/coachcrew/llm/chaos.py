@@ -6,6 +6,7 @@ code do not know that chaos is active.
 """
 
 import asyncio
+import random
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -51,6 +52,10 @@ class ChaosLLMClient:
         self._inner = inner
         self._config = config
         self._calls: dict[str, int] = {}
+        # One random generator per agent, so parallel agents do not change each other's results.
+        self._rngs: dict[str, random.Random] = {
+            agent: random.Random(f"{config.seed}:{agent}") for agent in config.agents
+        }
         self.name = f"chaos({inner.name})"
         self.injected: list[tuple[str, int, FaultType]] = []
 
@@ -63,11 +68,20 @@ class ChaosLLMClient:
         call_number = self._calls.get(agent, 0) + 1
         self._calls[agent] = call_number
         spec = self._config.agents[agent]
+        if not self._should_inject(agent, spec, call_number):
+            return await self._inner.complete(request)
+
         self.injected.append((agent, call_number, spec.fault))
         logger.warning(
             "chaos_fault_injected", agent=agent, fault=spec.fault, call_number=call_number
         )
         return await self._apply(spec, request)
+
+    def _should_inject(self, agent: str, spec: AgentChaos, call_number: int) -> bool:
+        """Deterministic mode if `fail_first_n` is set, otherwise a seeded coin flip per call."""
+        if spec.fail_first_n is not None:
+            return call_number <= spec.fail_first_n
+        return self._rngs[agent].random() < spec.probability
 
     async def _apply(self, spec: AgentChaos, request: LLMRequest) -> LLMResponse:
         """Carry out one injected fault and return or raise the result."""

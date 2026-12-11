@@ -1,3 +1,4 @@
+import contextlib
 import time
 
 import pytest
@@ -137,3 +138,56 @@ async def test_slow_fault_adds_latency_and_returns_inner_answer() -> None:
 
     assert response.text == "ok"
     assert elapsed >= 0.015
+
+
+def _client_with(spec: AgentChaos, seed: int = 42) -> ChaosLLMClient:
+    config = ChaosConfig(seed=seed, agents={"training": spec})
+    return ChaosLLMClient(FakeLLMClient(default=lambda _: "ok"), config)
+
+
+async def _run_calls(client: ChaosLLMClient, count: int) -> None:
+    """Make `count` calls and ignore the injected RuntimeError faults."""
+    for _ in range(count):
+        with contextlib.suppress(RuntimeError):
+            await client.complete(_request())
+
+
+async def test_fail_first_n_faults_only_the_first_calls() -> None:
+    client = _client_with(AgentChaos(fault="exception", fail_first_n=2))
+
+    with pytest.raises(RuntimeError):
+        await client.complete(_request())
+    with pytest.raises(RuntimeError):
+        await client.complete(_request())
+    response = await client.complete(_request())
+
+    assert response.text == "ok"
+    assert client.injected == [("training", 1, "exception"), ("training", 2, "exception")]
+
+
+async def test_seeded_mode_is_reproducible() -> None:
+    spec = AgentChaos(fault="exception", probability=0.5)
+    first = _client_with(spec, seed=42)
+    second = _client_with(spec, seed=42)
+
+    await _run_calls(first, 50)
+    await _run_calls(second, 50)
+
+    assert first.injected == second.injected
+    assert 0 < len(first.injected) < 50
+
+
+async def test_probability_zero_never_injects() -> None:
+    client = _client_with(AgentChaos(fault="exception", probability=0.0))
+
+    await _run_calls(client, 20)
+
+    assert client.injected == []
+
+
+async def test_probability_one_always_injects() -> None:
+    client = _client_with(AgentChaos(fault="exception", probability=1.0))
+
+    await _run_calls(client, 20)
+
+    assert len(client.injected) == 20
