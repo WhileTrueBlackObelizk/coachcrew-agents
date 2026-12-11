@@ -22,7 +22,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 12. `feat(rules): add training rules (days vs availability, rest days, volume bounds)`
 - [x] 13. `feat(rules): add limitation/injury exclusion rules`
 - [x] 14. `feat(rules): add nutrition range rules (configurable, no medical claims)`
-- [ ] 15. `test(rules): add unit tests for all rules incl. edge cases`
+- [x] 15. `test(rules): add unit tests for all rules incl. edge cases`
 
 ## M2 — LLM layer
 - [ ] 37. `feat(resilience): add error taxonomy (retryable vs non-retryable)` (moved here: the LLM layer raises these errors)

@@ -15,3 +15,5 @@ Plain-language notes on what was built and why. Written in German.
 - **Pydantic-Modelle als Vertrag:** Jede Datenstruktur (Klientenprofil, Trainingsplan, Ernährungsplan, Laufbericht) ist ein Pydantic-Modell mit festen Grenzen wie `age` 16–90. Ungültige Eingaben scheitern sofort mit einer klaren Fehlermeldung, nicht erst tief in einem Agenten.
 - **`extra="forbid"` gegen stille Fehler:** Unbekannte Felder werden abgelehnt. Ein Tippfehler im JSON fällt so sofort auf, statt still ignoriert zu werden.
 - **Beispielprofile als Testdaten:** Die fiktiven Profile in `examples/profiles/` sind gleichzeitig Testdaten und später Demo-Eingaben für die CLI, die bei jedem Testlauf validiert werden.
+- **Regeln als reine Funktionen:** Jede Regel bekommt einen Plan und ein Profil und gibt eine Liste von Verstößen zurück. Bei fehlerhaften Plänen wirft sie keine Ausnahme, sondern meldet das Problem. So lassen sich die Regeln ohne LLM und ohne Netz testen.
+- **Konfigurierbare Ernährungsgrenzen:** Kalorien- und Proteingrenzen stehen in `NutritionRanges` mit allgemeinen Standardwerten. Die Regeln prüfen nur Rechnung und Bereiche und machen keine medizinischen Aussagen.

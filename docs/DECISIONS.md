@@ -31,3 +31,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** The repo is built step by step, with each work package (WP) run in a fresh session with minimal context.
 - **Decision:** Planning lives in `docs/work-packages/` (rules, contracts, one file per WP). Each WP lists its commits, messages and done criteria.
 - **Why:** Small, self-contained tasks are easy to review, and the contracts keep names and signatures consistent across sessions.
+
+## D-006 Rules are pure functions returning violations
+
+- **Context:** The evaluator checks every plan against fixed rules (training days vs. availability, limitations, nutrition ranges) and sends the problems back to the workers.
+- **Decision:** Each rule is a pure function `check_*(plan, profile) -> list[RuleViolation]`. It never raises for a bad plan, it reports the problem. Nutrition bounds are passed in as a `NutritionRanges` model.
+- **Why:** Pure functions are easy to test offline with small factories. Returning a list (not raising) lets one run report all problems at once, and the same list can be sent back to the workers as feedback.
