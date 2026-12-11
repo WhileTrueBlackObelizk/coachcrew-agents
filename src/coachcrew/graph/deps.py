@@ -1,23 +1,31 @@
 """Dependencies shared by all graph nodes, passed in once when the graph is built."""
 
 from dataclasses import dataclass
-from typing import Any
 
 from coachcrew.config import Settings
 from coachcrew.llm.base import LLMClient
 from coachcrew.llm.factory import create_llm_client
+from coachcrew.resilience.retry import RetryPolicy
+from coachcrew.resilience.runner import AgentRuntime
 
 
 @dataclass
 class GraphDeps:
-    """LLM clients and settings. `runtime` (retry, timeout, fallback) is added in WP13."""
+    """LLM clients, settings and the shared agent runtime. `runtime=None` calls the LLM directly."""
 
-    runtime: Any | None  # becomes AgentRuntime | None in WP13
+    runtime: AgentRuntime | None
     llm: LLMClient
     settings: Settings
     judge_llm: LLMClient | None = None
 
 
 def build_deps(settings: Settings) -> GraphDeps:
-    """Build the deps for the configured provider. Chaos is added in WP14."""
-    return GraphDeps(runtime=None, llm=create_llm_client(settings), settings=settings)
+    """Build the deps for the configured provider, with retry, timeout and fallback model."""
+    llm = create_llm_client(settings)
+    runtime = AgentRuntime(
+        primary_llm=llm,
+        fallback_llm=create_llm_client(settings, fallback=True),
+        retry_policy=RetryPolicy(max_attempts=settings.max_retries + 1),
+        timeout_seconds=settings.agent_timeout_seconds,
+    )
+    return GraphDeps(runtime=runtime, llm=llm, settings=settings)

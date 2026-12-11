@@ -8,6 +8,8 @@ import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from pydantic import BaseModel
+
 from coachcrew.agents.aggregator import aggregate
 from coachcrew.agents.evaluator import evaluate
 from coachcrew.agents.judge import run_llm_judge
@@ -15,16 +17,18 @@ from coachcrew.agents.nutrition_worker import run_nutrition_worker
 from coachcrew.agents.planner import run_planner
 from coachcrew.agents.recovery_worker import run_recovery_worker
 from coachcrew.agents.training_worker import run_training_worker
+from coachcrew.fallbacks import TEMPLATES
 from coachcrew.graph.deps import GraphDeps
 from coachcrew.graph.state import GraphState
 from coachcrew.llm.base import LLMClient
 from coachcrew.logging_setup import get_logger
-from coachcrew.models.plan import Section, WorkerResult
-from coachcrew.models.planner import WorkerTask
+from coachcrew.models.plan import Section, SectionSource, WorkerResult
+from coachcrew.models.planner import PlannerOutput, WorkerTask
 from coachcrew.models.profile import ClientProfile
 from coachcrew.models.run_report import AgentRecord, AgentStatus
 from coachcrew.models.verdict import JudgeResult
 from coachcrew.resilience.errors import sanitize_error
+from coachcrew.resilience.runner import AgentOutcome, AgentRuntime, run_agent
 
 NodeFn = Callable[[Any], Awaitable[Any]]  # LangGraph passes the state or a Send payload
 logger = get_logger()
@@ -52,11 +56,45 @@ async def _call_worker(
     return WorkerResult(section=section, source="llm", recovery=recovery)
 
 
+def _as_worker_result(section: Section, value: BaseModel, source: SectionSource) -> WorkerResult:
+    """Wrap a plan of one section (model or template answer) in a WorkerResult."""
+    fields: dict[str, Any] = {section: value}
+    return WorkerResult(section=section, source=source, **fields)
+
+
+def _template_result(section: Section, profile: ClientProfile) -> WorkerResult:
+    """The deterministic template answer for one section."""
+    return _as_worker_result(section, TEMPLATES[section](profile), "template")
+
+
+def _worker_result_from_outcome(
+    section: Section, outcome: AgentOutcome[WorkerResult]
+) -> WorkerResult:
+    """Use the value of a run_agent outcome; the outcome's source says where it came from."""
+    if outcome.value is None:
+        return WorkerResult(section=section, source="unavailable")
+    return outcome.value.model_copy(update={"source": outcome.source})
+
+
 def make_planner_node(deps: GraphDeps) -> NodeFn:
     """Planner: one LLM call that splits the job into worker tasks."""
 
     async def planner_node(state: GraphState) -> dict[str, Any]:
         started = time.perf_counter()
+        if deps.runtime is not None:
+            profile = state["profile"]
+            outcome = await run_agent(
+                "planner", lambda llm: run_planner(llm, profile), deps.runtime
+            )
+            if outcome.value is None:
+                error = (outcome.record.errors or ["no answer"])[-1]
+                return {
+                    "error": f"planner failed: {error}",
+                    "agent_records": {"planner": outcome.record},
+                }
+            logger.info("agent_succeeded", agent="planner", attempt=outcome.record.attempts)
+            planner_output: PlannerOutput = outcome.value
+            return {"planner_output": planner_output, "agent_records": {"planner": outcome.record}}
         try:
             output = await run_planner(deps.llm, state["profile"])
         except Exception as exc:
@@ -88,6 +126,8 @@ def make_worker_node(section: Section, deps: GraphDeps) -> NodeFn:
     async def worker_node(state: GraphState) -> dict[str, Any]:
         started = time.perf_counter()
         feedback = state.get("pending_feedback", {}).get(section)
+        if deps.runtime is not None:
+            return await _worker_via_runtime(section, deps.runtime, state, feedback)
         try:
             planner_output = state.get("planner_output")
             if planner_output is None:
@@ -116,6 +156,37 @@ def make_worker_node(section: Section, deps: GraphDeps) -> NodeFn:
         return {"worker_results": {section: result}, "agent_records": {section: ok}}
 
     return worker_node
+
+
+async def _worker_via_runtime(
+    section: Section,
+    runtime: AgentRuntime,
+    state: GraphState,
+    feedback: str | None,
+) -> dict[str, Any]:
+    """One worker through run_agent. Templates are the last level."""
+    profile = state["profile"]
+    planner_output = state.get("planner_output")
+    if planner_output is None:
+        failed = AgentRecord(
+            agent=section,
+            status=AgentStatus.FAILED,
+            attempts=0,
+            errors=["planner output is missing"],
+        )
+        return {
+            "worker_results": {section: WorkerResult(section=section, source="unavailable")},
+            "agent_records": {section: failed},
+        }
+    task = planner_output.tasks[section]
+    outcome = await run_agent(
+        section,
+        lambda llm: _call_worker(section, llm, profile, task, feedback),
+        runtime,
+        template=lambda: _template_result(section, profile),
+    )
+    result = _worker_result_from_outcome(section, outcome)
+    return {"worker_results": {section: result}, "agent_records": {section: outcome.record}}
 
 
 def make_aggregator_node(deps: GraphDeps) -> NodeFn:
