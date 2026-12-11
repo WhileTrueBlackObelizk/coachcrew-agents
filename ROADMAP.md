@@ -37,7 +37,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 22. `feat(agents): add planner agent producing sub-tasks and constraints`
 - [x] 23. `feat(agents): add training worker`
 - [x] 24. `feat(agents): add nutrition worker`
-- [ ] 25. `feat(agents): add recovery/mobility worker`
+- [x] 25. `feat(agents): add recovery/mobility worker`
 - [ ] 26. `feat(agents): add aggregator merging worker outputs`
 - [ ] 27. `feat(agents): add evaluator using deterministic rules`
 - [ ] 28. `feat(agents): add optional LLM-judge criteria to the evaluator`
