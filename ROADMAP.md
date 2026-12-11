@@ -73,7 +73,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 53. `test(failure): add failure matrix (each worker × each fault type)`
 - [x] 54. `test(failure): add multi-fault and all-workers-down scenarios`
 - [x] 55. `test(failure): test planner failure produces clear non-silent error`
-- [ ] 56. `feat(scripts): add run_failure_matrix.py printing a status table from real runs`
+- [x] 56. `feat(scripts): add run_failure_matrix.py printing a status table from real runs`
 
 ## M7 — Observability
 - [ ] 57. `feat(observability): add per-run trace context and structured events (start, retry, fallback, degrade)`
