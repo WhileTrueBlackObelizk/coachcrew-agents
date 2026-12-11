@@ -1,0 +1,15 @@
+{
+  "client_id": "demo-advanced-knee-01",
+  "age": 41,
+  "sex": "male",
+  "weight_kg": 88.5,
+  "height_cm": 182.0,
+  "goal": "muscle_gain",
+  "fitness_level": "advanced",
+  "available_days": 5,
+  "session_minutes": 75,
+  "equipment": ["barbell", "dumbbells", "resistance_bands"],
+  "limitations": ["knee"],
+  "dietary_preferences": [],
+  "notes": "Fictional example client with an experienced training history and a past knee issue."
+}

@@ -1,0 +1,15 @@
+{
+  "client_id": "demo-vegetarian-01",
+  "age": 29,
+  "sex": "female",
+  "weight_kg": 64.0,
+  "height_cm": 168.0,
+  "goal": "fat_loss",
+  "fitness_level": "intermediate",
+  "available_days": 3,
+  "session_minutes": 60,
+  "equipment": ["dumbbells", "bodyweight"],
+  "limitations": [],
+  "dietary_preferences": ["vegetarian"],
+  "notes": "Fictional example client who prefers a vegetarian diet."
+}

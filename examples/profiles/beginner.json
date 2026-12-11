@@ -1,0 +1,15 @@
+{
+  "client_id": "demo-beginner-01",
+  "age": 34,
+  "sex": "other",
+  "weight_kg": 82.0,
+  "height_cm": 176.0,
+  "goal": "general_fitness",
+  "fitness_level": "beginner",
+  "available_days": 3,
+  "session_minutes": 45,
+  "equipment": ["bodyweight", "dumbbells"],
+  "limitations": [],
+  "dietary_preferences": [],
+  "notes": "Fictional example client who is new to training and has a flexible schedule."
+}

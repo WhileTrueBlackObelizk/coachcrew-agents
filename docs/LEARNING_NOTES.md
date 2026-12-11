@@ -9,3 +9,9 @@ Plain-language notes on what was built and why. Written in German.
 - **CI mit GitHub Actions:** Dieselben Checks laufen bei jedem Push automatisch. Lokale und entfernte Ergebnisse sind dadurch gleich.
 - **Konfiguration über `.env`:** Einstellungen kommen aus Umgebungsvariablen und werden typgeprüft. Geheimnisse sind `SecretStr`, und `.env` wird nicht committet; `.env.example` enthält nur die Namen.
 - **Strukturierte Logs mit `run_id`:** Jede Logzeile ist ein JSON-Objekt mit der `run_id` des Laufs. Sensible Felder wie API-Keys oder Profilnotizen werden vor der Ausgabe geschwärzt.
+
+## M1 — Domain models
+
+- **Pydantic-Modelle als Vertrag:** Jede Datenstruktur (Klientenprofil, Trainingsplan, Ernährungsplan, Laufbericht) ist ein Pydantic-Modell mit festen Grenzen wie `age` 16–90. Ungültige Eingaben scheitern sofort mit einer klaren Fehlermeldung, nicht erst tief in einem Agenten.
+- **`extra="forbid"` gegen stille Fehler:** Unbekannte Felder werden abgelehnt. Ein Tippfehler im JSON fällt so sofort auf, statt still ignoriert zu werden.
+- **Beispielprofile als Testdaten:** Die fiktiven Profile in `examples/profiles/` sind gleichzeitig Testdaten und später Demo-Eingaben für die CLI, die bei jedem Testlauf validiert werden.

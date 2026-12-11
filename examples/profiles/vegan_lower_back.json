@@ -1,0 +1,15 @@
+{
+  "client_id": "demo-vegan-back-01",
+  "age": 52,
+  "sex": "male",
+  "weight_kg": 97.0,
+  "height_cm": 178.0,
+  "goal": "endurance",
+  "fitness_level": "beginner",
+  "available_days": 4,
+  "session_minutes": 40,
+  "equipment": ["bodyweight", "resistance_bands"],
+  "limitations": ["lower_back"],
+  "dietary_preferences": ["vegan"],
+  "notes": "Fictional example client who follows a vegan diet and reports occasional lower back stiffness."
+}

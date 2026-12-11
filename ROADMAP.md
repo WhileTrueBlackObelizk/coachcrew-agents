@@ -18,7 +18,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 8. `feat(models): add ClientProfile model with validation`
 - [x] 9. `feat(models): add TrainingPlan, NutritionPlan and RecoveryPlan models`
 - [x] 10. `feat(models): add RunReport, AgentStatus and EvaluatorVerdict models`
-- [ ] 11. `docs(examples): add example client profiles`
+- [x] 11. `docs(examples): add example client profiles`
 - [ ] 12. `feat(rules): add training rules (days vs availability, rest days, volume bounds)`
 - [ ] 13. `feat(rules): add limitation/injury exclusion rules`
 - [ ] 14. `feat(rules): add nutrition range rules (configurable, no medical claims)`
