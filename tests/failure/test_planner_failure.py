@@ -45,7 +45,11 @@ async def test_planner_down_fails_the_run_explicitly(
     assert not called & WORKER_AGENTS
 
 
-def test_cli_planner_down_exits_1_with_clear_error() -> None:
+def test_cli_planner_down_exits_1_with_clear_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs_dir = tmp_path / "runs"
+    monkeypatch.setenv("RUNS_DIR", str(runs_dir))
     result = CliRunner().invoke(
         app,
         [
@@ -61,3 +65,4 @@ def test_cli_planner_down_exits_1_with_clear_error() -> None:
     assert result.exit_code == 1, result.output
     assert "Run failed" in result.output
     assert "planner failed" in result.output
+    assert list(runs_dir.glob("*.json")), "the failed run report should go to RUNS_DIR"
