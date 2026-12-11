@@ -62,7 +62,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 44. `feat(resilience): add optional circuit breaker`
 - [x] 45. `feat(graph): wrap all agent nodes in shared run_agent resilience wrapper`
 - [x] 46. `feat(graph): implement graceful degradation and partial plans`
-- [ ] 47. `test(failure): test degraded-plan output and RunReport statuses`
+- [x] 47. `test(failure): test degraded-plan output and RunReport statuses`
 
 ## M6 — Fault injection (chaos)
 - [ ] 48. `feat(chaos): add ChaosLLMClient with timeout, exception and rate-limit faults`
