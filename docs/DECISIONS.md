@@ -43,3 +43,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** Models sometimes answer with text that is not JSON, or with JSON that does not match the expected schema. Agents need a validated Pydantic object.
 - **Decision:** `complete_structured` makes one call and validates the answer. If the answer is invalid JSON or violates the schema, it sends exactly one repair request. The repair prompt contains the original prompt, the error and the invalid answer. An empty answer is not repaired. If the repair fails, its error is raised.
 - **Why:** One repair fixes most format slips and costs at most one extra call. More retries would add cost and latency for the same kind of error. The call count is fixed and easy to test with `FakeLLMClient`.
+
+## D-008 Plain httpx instead of provider SDKs
+
+- **Context:** The optional API clients (Anthropic, OpenAI) need one HTTP call each, plus error mapping and retry-after handling.
+- **Decision:** Call both HTTP APIs directly with `httpx.AsyncClient`. Errors are mapped to the CoachCrew error taxonomy in one place per client. The API key is sent only in a header and never appears in error messages.
+- **Why:** No provider SDK dependencies, one uniform error mapping, and tests run offline with `httpx.MockTransport`. The code is short enough for the owner to explain every line.
