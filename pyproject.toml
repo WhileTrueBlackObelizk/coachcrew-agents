@@ -45,6 +45,8 @@ extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+# Classic TypeVar generics are easier to read for learners than PEP 695 syntax.
+ignore = ["UP046", "UP047"]
 
 [tool.mypy]
 strict = true

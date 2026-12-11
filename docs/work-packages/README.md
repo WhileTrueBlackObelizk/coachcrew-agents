@@ -59,6 +59,6 @@ One WP = a few commits = roughly one ROADMAP block.
     `docs/LEARNING_NOTES.md` explaining in plain language what was built and why.
 11. **Library APIs:** if LangGraph/FastAPI/etc. differ from what you expect, read the installed source in
     `.venv/lib/python3.12/site-packages/...` and adapt. Do not guess.
-12. **Do not push and do not touch git remotes.** Local tags only when your WP says so. Never rewrite history.
+12. **Work directly on `main` (no branches). Do not push and do not touch git remotes.** Local tags only when your WP says so. Never rewrite history.
 13. **Final report** (your last message, max ~20 lines): `git log --oneline` of your commits, result of the
     final check run, and any deviation from the WP or open problem.
