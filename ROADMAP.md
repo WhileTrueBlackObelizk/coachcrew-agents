@@ -10,7 +10,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 2. `chore: add pyproject.toml with uv and src layout`
 - [x] 3. `chore: configure ruff, mypy and pytest (incl. pytest-asyncio)`
 - [x] 4. `ci: add GitHub Actions workflow`
-- [ ] 5. `feat(config): add settings and .env.example`
+- [x] 5. `feat(config): add settings and .env.example`
 - [ ] 6. `feat(logging): add structured JSON logging with run_id context`
 - [ ] 7. `docs: add DECISIONS.md and LEARNING_NOTES.md` (spec.md and ROADMAP.md came with 1a)
 
