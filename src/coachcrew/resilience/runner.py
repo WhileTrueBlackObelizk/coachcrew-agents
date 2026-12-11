@@ -13,9 +13,9 @@ from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
 from coachcrew.llm.base import LLMClient
-from coachcrew.logging_setup import get_logger
 from coachcrew.models.plan import SectionSource
 from coachcrew.models.run_report import AgentRecord, AgentStatus, FallbackLevel
+from coachcrew.observability.events import log_event
 from coachcrew.resilience.circuit_breaker import CircuitBreaker
 from coachcrew.resilience.errors import (
     AgentFailedError,
@@ -33,7 +33,6 @@ from coachcrew.resilience.retry import RetryExhaustedError, RetryPolicy, SleepFn
 from coachcrew.resilience.timeout import with_timeout
 
 T = TypeVar("T")
-logger = get_logger()
 
 
 @dataclass
@@ -81,11 +80,11 @@ async def _llm_level(
         return await with_timeout(call(llm), runtime.timeout_seconds, agent=name)
 
     def on_retry(attempt_no: int, exc: BaseException, delay: float) -> None:
-        logger.warning(
+        log_event(
             "agent_retry",
             agent=name,
             attempt=attempt_no,
-            delay=delay,
+            delay_s=delay,
             error=sanitize_error(exc),
         )
 
@@ -161,15 +160,15 @@ def _success_outcome(
     if result.level == "primary":
         level_status = AgentStatus.OK if tally.attempts == 1 else AgentStatus.RETRIED_OK
         fallback_level, source = "none", "llm"
-        logger.info("agent_succeeded", agent=name, attempt=tally.attempts)
+        log_event("agent_succeeded", agent=name, attempt=tally.attempts)
     elif result.level == "fallback_model":
         level_status = AgentStatus.FALLBACK_USED
         fallback_level, source = "fallback_model", "fallback_model"
-        logger.warning("fallback_used", agent=name, attempt=tally.attempts)
+        log_event("fallback_used", agent=name, attempt=tally.attempts)
     else:
         level_status = AgentStatus.DEGRADED
         fallback_level, source = "template", "template"
-        logger.warning("agent_degraded", agent=name, attempt=tally.attempts)
+        log_event("agent_degraded", agent=name, attempt=tally.attempts)
     record = AgentRecord(
         agent=name,
         status=level_status,
@@ -188,9 +187,9 @@ def _failure_outcome(name: str, tally: _Tally, duration_ms: float) -> AgentOutco
     status = AgentStatus.TIMED_OUT if timed_out else AgentStatus.FAILED
     last_text = sanitize_error(last) if last is not None else "no answer"
     if timed_out:
-        logger.warning("agent_timeout", agent=name, attempt=tally.attempts, error=last_text)
+        log_event("agent_timeout", agent=name, attempt=tally.attempts, error=last_text)
     else:
-        logger.warning("agent_failed", agent=name, attempt=tally.attempts, error=last_text)
+        log_event("agent_failed", agent=name, attempt=tally.attempts, error=last_text)
     record = AgentRecord(
         agent=name,
         status=status,
@@ -216,11 +215,11 @@ async def run_agent(
     """
     started = time.perf_counter()
     tally = _Tally()
-    logger.info("agent_started", agent=name)
+    log_event("agent_started", agent=name)
     breaker = _breaker_for(name, runtime)
     steps: list[FallbackStep[T]] = []
     if breaker is not None and not breaker.allow():
-        logger.warning("circuit_open", agent=name)
+        log_event("circuit_open", agent=name)
         tally.failures.append(CircuitOpenError(f"circuit open for agent {name}"))
     else:
         steps.append(_llm_step("primary", runtime.primary_llm, name, call, runtime, tally, breaker))

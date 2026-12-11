@@ -76,7 +76,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 56. `feat(scripts): add run_failure_matrix.py printing a status table from real runs`
 
 ## M7 — Observability
-- [ ] 57. `feat(observability): add per-run trace context and structured events (start, retry, fallback, degrade)`
+- [x] 57. `feat(observability): add per-run trace context and structured events (start, retry, fallback, degrade)`
 - [ ] 58. `feat(observability): write run report JSON to runs/ directory`
 - [ ] 59. `feat(observability): add optional LangSmith or OpenTelemetry tracing behind env flag`
 - [ ] 60. `test(observability): test log events for a failing run`
