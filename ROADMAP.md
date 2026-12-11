@@ -44,7 +44,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 29. `test(agents): test each agent node with FakeLLM`
 
 ## M4 — LangGraph orchestration
-- [ ] 30. `feat(graph): define typed graph state with reducers for parallel results`
+- [x] 30. `feat(graph): define typed graph state with reducers for parallel results`
 - [ ] 31. `feat(graph): build planner → parallel workers → aggregator → evaluator graph`
 - [ ] 32. `feat(graph): add evaluator feedback loop with max 2 revision rounds and targeted routing`
 - [ ] 33. `feat(graph): export Mermaid diagram`
