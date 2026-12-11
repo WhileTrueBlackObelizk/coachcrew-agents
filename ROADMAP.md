@@ -25,7 +25,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 15. `test(rules): add unit tests for all rules incl. edge cases`
 
 ## M2 — LLM layer
-- [ ] 37. `feat(resilience): add error taxonomy (retryable vs non-retryable)` (moved here: the LLM layer raises these errors)
+- [x] 37. `feat(resilience): add error taxonomy (retryable vs non-retryable)` (moved here: the LLM layer raises these errors)
 - [ ] 16. `feat(llm): add LLMClient interface and response types`
 - [ ] 17. `feat(llm): add FakeLLMClient with scripted responses`
 - [ ] 18. `feat(llm): add Ollama client`
