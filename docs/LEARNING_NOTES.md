@@ -57,3 +57,10 @@ Plain-language notes on what was built and why. Written in German.
 - **Kaputte Antworten gehen durch dieselbe Prüfung:** Ungültiges JSON, falsches Schema und leere Antworten laufen durch die normale Strukturprüfung. So werden Reparatur und Fallback getestet, ohne dass ein echtes Modell nötig ist.
 - **Fehlermatrix statt Einzelfälle:** Jeder Worker wird mit jeder Fehlerart geprüft, einmal nur beim ersten Aufruf und einmal dauerhaft. Das Skript `scripts/run_failure_matrix.py` lässt die echte Pipeline laufen und schreibt die Ergebnisse in `results/failure_matrix.md`, so dass man sieht, welche Stufe (Wiederholung, Ersatzmodell oder Vorlage) bei welchem Fehler greift.
 - **Keine stillen leeren Pläne:** Fällt der Planer ganz aus, endet der Lauf mit einer klaren Meldung, und kein Worker wird gestartet. Fallen alle Worker aus und scheitern auch die Vorlagen, meldet der Lauf ebenfalls einen Fehler, statt einen Plan ohne Abschnitte zurückzugeben.
+
+## M7 — Observability
+
+- **Ein Lauf, eine Kennung:** Jede Log-Zeile trägt die `run_id` des Laufs über structlog-Kontextvariablen. So lässt sich ein Fehler im Log genau einem Lauf zuordnen, auch wenn mehrere Agenten parallel laufen.
+- **Ereignisse mit fester Liste:** Alle Ereignisnamen stehen in einer Liste, und `log_event` lehnt unbekannte Namen ab. Tippfehler fallen in den Tests auf und nicht erst in einem Dashboard.
+- **Ein Laufbericht als Datei:** Jeder Lauf schreibt Plan und Bericht als JSON in `runs/`, ohne das Kundenprofil. So bleibt ein Lauf auch nach dem Ende nachvollziehbar, ohne dass Notizen des Kunden auf der Festplatte landen.
+- **Tracing nur auf Wunsch:** LangSmith ist ein optionales Extra und wird nur über Umgebungsvariablen eingeschaltet. Ohne Schlüssel bleibt es aus, und der Schlüssel wird nie geloggt.

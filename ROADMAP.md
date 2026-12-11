@@ -80,7 +80,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 58. `feat(observability): write run report JSON to runs/ directory`
 - [x] 59. `feat(observability): add optional LangSmith or OpenTelemetry tracing behind env flag`
 - [x] 60. `test(observability): test log events for a failing run`
-- [ ] 61. `docs: add OBSERVABILITY.md with real log excerpts copied from actual runs`
+- [x] 61. `docs: add OBSERVABILITY.md with real log excerpts copied from actual runs`
 
 ## M8 — API, human approval, extras
 - [ ] 62. `feat(api): add FastAPI app with /health and POST /plan returning plan + RunReport`
