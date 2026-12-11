@@ -69,3 +69,5 @@ Plain-language notes on what was built and why. Written in German.
 
 - **Eine Route, ein Lauf:** `POST /plan` ruft dieselbe Pipeline wie die CLI auf. Die API hat keine eigene Logik, deshalb gibt es nur eine Stelle, an der Pläne entstehen.
 - **Fehlgeschlagener Lauf ist kein Serverfehler:** Ein Lauf, der keinen Plan liefert, antwortet mit HTTP 200 und `report.success = false`. Der Grund steht im Bericht, und HTTP 500 bliebe für echte Programmfehler reserviert.
+- **Pausieren statt Warten:** Die Freigabe läuft über `interrupt()`. Der Graph speichert seinen Zustand unter einer `thread_id`, hält an und setzt erst fort, wenn eine Entscheidung mit `Command(resume=...)` kommt. Die LLM-Aufrufe laufen dabei nicht noch einmal.
+- **Gemessen statt geschätzt:** `scripts/benchmark_parallel.py` vergleicht die Wartezeit des parallelen Graphen mit einem sequentiellen Lauf derselben Aufrufe. Die Zahlen stammen aus einem Lauf mit simulierter Latenz (FakeLLM), nicht von einem echten Modell.

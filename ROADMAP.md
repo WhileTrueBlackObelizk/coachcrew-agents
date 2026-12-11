@@ -87,7 +87,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 63. `test(api): add API tests including a failing-worker request`
 - [x] 64. `feat(graph): add optional human approval step with checkpointing (interrupt/resume)`
 - [x] 65. `test(graph): test approval, rejection and resume`
-- [ ] 66. `feat(scripts): add benchmark_parallel.py comparing parallel vs sequential wall time (measured only)`
+- [x] 66. `feat(scripts): add benchmark_parallel.py comparing parallel vs sequential wall time (measured only)`
 
 ## M9 — Docs, packaging, release
 - [ ] 67. `docs: write FAILURE_HANDLING.md (scenarios, policies, real example logs)`

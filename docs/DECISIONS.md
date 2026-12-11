@@ -99,3 +99,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Why:** `interrupt()` is the supported pause point of LangGraph. The state is saved per `thread_id`, so two reviews stay independent. The CLI uses `InMemorySaver`, so nothing is written to disk. Resuming an unknown or already finished thread raises `ValueError` instead of starting a new run.
 - **Known noise:** LangGraph 1.3 prints "Deserializing unregistered type" warnings when it reads our Pydantic models back from the checkpoint. The default serializer allows them. Setting `LANGGRAPH_STRICT_MSGPACK=true` would block them, so the warnings stay for now.
 - **Limit:** `started_at` in the report of a resumed run is the time of the resume call, not of the first run.
+
+## D-017 Parallel benchmark uses simulated latency and records the machine
+
+- **Context:** The owner wants to know whether running the three workers in parallel saves wall time. Without a real model, any number must be clearly marked as simulated and must come from a script in this repo.
+- **Decision:** `scripts/benchmark_parallel.py` runs the real graph and a sequential run of the same LLM calls (planner, then the three workers). The FakeLLM sleeps for `--latency` seconds per call (default 0.2 s, 5 runs). The Markdown output in `results/benchmark_parallel.md` lists the platform, CPU count, Python version, UTC date, git commit, latency, runs and the median of each variant, and it ends with "Simulated latency (FakeLLM), not a real model." The file is generated and committed exactly as the script wrote it.
+- **Why:** The parallel gain follows from the latency model, so the result shows how the graph overlaps calls, not how fast a real model is. Recording the machine and commit keeps the numbers traceable.
