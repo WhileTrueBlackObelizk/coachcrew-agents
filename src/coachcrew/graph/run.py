@@ -1,0 +1,70 @@
+"""Runs the pipeline for one client and builds the RunReport."""
+
+import uuid
+from datetime import UTC, datetime
+
+from pydantic import BaseModel, ConfigDict
+
+from coachcrew.graph.build import build_graph
+from coachcrew.graph.deps import GraphDeps
+from coachcrew.logging_setup import bind_run_id, clear_run_context, get_logger
+from coachcrew.models.plan import FullPlan
+from coachcrew.models.profile import ClientProfile
+from coachcrew.models.run_report import RunReport
+
+logger = get_logger()
+
+
+class PipelineResult(BaseModel):
+    """The plan (None if the run failed) and the report of the run."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    plan: FullPlan | None
+    report: RunReport
+
+
+async def run_pipeline(
+    profile: ClientProfile, deps: GraphDeps, *, run_id: str | None = None
+) -> PipelineResult:
+    """Run the graph once and summarize the result in a RunReport."""
+    run_id = run_id or uuid.uuid4().hex[:12]
+    started_at = datetime.now(UTC)
+    bind_run_id(run_id)
+    try:
+        logger.info("run_started", client_id=profile.client_id)
+        graph = build_graph(deps)
+        state = await graph.ainvoke(
+            {
+                "run_id": run_id,
+                "profile": profile,
+                "worker_results": {},
+                "agent_records": {},
+                "revision_round": 0,
+                "pending_feedback": {},
+                "error": None,
+                "plan": None,
+                "verdict": None,
+            }
+        )
+        plan: FullPlan | None = state.get("plan")
+        error = state.get("error")
+        success = plan is not None and error is None
+        degraded = plan.degraded if plan is not None else False
+        agents = state.get("agent_records", {})
+        report = RunReport(
+            run_id=run_id,
+            started_at=started_at,
+            finished_at=datetime.now(UTC),
+            success=success,
+            degraded=degraded,
+            error=error,
+            agents=agents,
+            revision_rounds=state.get("revision_round", 0),
+            verdict=state.get("verdict"),
+            llm_calls=sum(record.attempts for record in agents.values()),
+        )
+        logger.info("run_finished", success=success, degraded=degraded)
+        return PipelineResult(plan=plan, report=report)
+    finally:
+        clear_run_context()
