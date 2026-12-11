@@ -1,14 +1,24 @@
 import contextlib
 import time
+from pathlib import Path
 
 import pytest
 from pydantic import BaseModel
 
+from coachcrew.config import Settings
+from coachcrew.graph.deps import build_deps
 from coachcrew.llm.base import LLMRequest
-from coachcrew.llm.chaos import AgentChaos, ChaosConfig, ChaosLLMClient, FaultType
+from coachcrew.llm.chaos import (
+    AgentChaos,
+    ChaosConfig,
+    ChaosLLMClient,
+    FaultType,
+    load_chaos_config,
+)
 from coachcrew.llm.fake_client import FakeLLMClient
 from coachcrew.llm.structured import complete_structured
 from coachcrew.resilience.errors import (
+    ConfigurationError,
     EmptyOutputError,
     InvalidOutputError,
     LLMTimeoutError,
@@ -191,3 +201,57 @@ async def test_probability_one_always_injects() -> None:
     await _run_calls(client, 20)
 
     assert len(client.injected) == 20
+
+
+TIMEOUT_YAML = """
+enabled: true
+seed: 42
+hang_seconds: 0.2
+agents:
+  nutrition:
+    fault: timeout
+"""
+
+
+def test_load_chaos_config_reads_yaml(tmp_path: Path) -> None:
+    path = tmp_path / "chaos.yaml"
+    path.write_text(TIMEOUT_YAML, encoding="utf-8")
+
+    config = load_chaos_config(path)
+
+    assert config.hang_seconds == 0.2
+    assert config.agents["nutrition"].fault == "timeout"
+
+
+def test_missing_chaos_file_raises_configuration_error(tmp_path: Path) -> None:
+    missing = tmp_path / "missing.yaml"
+
+    with pytest.raises(ConfigurationError, match="cannot read chaos config"):
+        load_chaos_config(missing)
+
+
+def test_invalid_chaos_content_raises_configuration_error(tmp_path: Path) -> None:
+    path = tmp_path / "bad.yaml"
+    path.write_text("agents:\n  nutrition:\n    fault: boom\n", encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="invalid chaos config"):
+        load_chaos_config(path)
+
+
+def test_build_deps_wraps_primary_client_only_by_default() -> None:
+    config = ChaosConfig(agents={"nutrition": AgentChaos(fault="timeout")})
+
+    deps = build_deps(Settings(_env_file=None), chaos=config)
+
+    assert deps.runtime is not None
+    assert isinstance(deps.runtime.primary_llm, ChaosLLMClient)
+    assert not isinstance(deps.runtime.fallback_llm, ChaosLLMClient)
+
+
+def test_build_deps_wraps_fallback_client_when_requested() -> None:
+    config = ChaosConfig(apply_to_fallback=True, agents={"nutrition": AgentChaos(fault="timeout")})
+
+    deps = build_deps(Settings(_env_file=None), chaos=config)
+
+    assert deps.runtime is not None
+    assert isinstance(deps.runtime.fallback_llm, ChaosLLMClient)

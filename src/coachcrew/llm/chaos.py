@@ -7,13 +7,15 @@ code do not know that chaos is active.
 
 import asyncio
 import random
+from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+import yaml
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from coachcrew.llm.base import LLMClient, LLMRequest, LLMResponse
 from coachcrew.logging_setup import get_logger
-from coachcrew.resilience.errors import LLMTimeoutError, RateLimitError
+from coachcrew.resilience.errors import ConfigurationError, LLMTimeoutError, RateLimitError
 
 logger = get_logger()
 
@@ -43,6 +45,18 @@ class ChaosConfig(BaseModel):
     hang_seconds: float = 3600.0
     apply_to_fallback: bool = False
     agents: dict[str, AgentChaos] = {}
+
+
+def load_chaos_config(path: str | Path) -> ChaosConfig:
+    """Read and validate a chaos YAML file. Any problem raises ConfigurationError with the path."""
+    try:
+        raw = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ConfigurationError(f"cannot read chaos config: {path}") from exc
+    try:
+        return ChaosConfig.model_validate(yaml.safe_load(raw))
+    except (yaml.YAMLError, ValidationError) as exc:
+        raise ConfigurationError(f"invalid chaos config {path}: {exc}") from exc
 
 
 class ChaosLLMClient:

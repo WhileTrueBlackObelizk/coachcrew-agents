@@ -49,3 +49,9 @@ Plain-language notes on what was built and why. Written in German.
 - **Circuit Breaker gegen wiederholte Fehler:** Nach einer Reihe von Fehlern lässt der Breaker keine Aufrufe mehr durch, damit ein ausgefallener Anbieter nicht bei jedem Lauf wartet. Nach einer Pause wird genau ein Versuch erlaubt. Gelingt er, schließt sich der Breaker wieder, sonst wartet er erneut.
 - **Ein Wrapper für alle Agenten:** `run_agent` führt jeden Agenten gleich aus: Breaker, Timeout, Retry, dann Modellstufen und Vorlage. Der Graph ruft nur diesen einen Einstieg auf, und der Laufbericht bekommt für jeden Agenten denselben Status.
 - **Degradierung mit klarer Regel:** Der Planer ist Pflicht: Scheitert er ganz, endet der Lauf mit einer Fehlermeldung. Workers sind ersetzbar: Ein Abschnitt kommt dann aus der Vorlage oder fehlt, der Plan wird als degradiert markiert und die übrigen Abschnitte bleiben erhalten.
+
+## M6 — Chaos
+
+- **Fehler als Dekorator:** `ChaosLLMClient` umhüllt einen beliebigen `LLMClient`. Agenten und Graph bemerken die eingespielten Fehler nicht und bleiben im Code unverändert. Fehler werden also nur an einer Stelle eingeschaltet, nämlich in der LLM-Schicht.
+- **Deterministisch oder mit Seed:** `fail_first_n` lässt genau die ersten Aufrufe scheitern, das eignet sich für Tests. Der Zufallsmodus nutzt pro Agent einen eigenen Generator mit Seed. Derselbe Seed erzeugt dieselben Fehler, auch wenn die Worker parallel laufen.
+- **Kaputte Antworten gehen durch dieselbe Prüfung:** Ungültiges JSON, falsches Schema und leere Antworten laufen durch die normale Strukturprüfung. So werden Reparatur und Fallback getestet, ohne dass ein echtes Modell nötig ist.

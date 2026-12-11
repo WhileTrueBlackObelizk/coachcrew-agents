@@ -14,9 +14,11 @@ from coachcrew.config import get_settings
 from coachcrew.graph.deps import build_deps
 from coachcrew.graph.run import PipelineResult, run_pipeline
 from coachcrew.graph.visualize import export_mermaid
+from coachcrew.llm.chaos import ChaosConfig, load_chaos_config
 from coachcrew.logging_setup import configure_logging
 from coachcrew.models.plan import FullPlan
 from coachcrew.models.profile import ClientProfile
+from coachcrew.resilience.errors import ConfigurationError
 
 PROVIDERS: tuple[str, ...] = ("fake", "ollama", "anthropic", "openai")
 
@@ -41,22 +43,27 @@ def plan(
         str | None, typer.Option(help="Override LLM_PROVIDER: fake, ollama, anthropic, openai.")
     ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Print only the result as JSON.")] = False,
+    chaos: Annotated[
+        Path | None, typer.Option(help="YAML file with fault injection settings (chaos mode).")
+    ] = None,
 ) -> None:
     """Create a plan for one client profile."""
     if provider is not None and provider not in PROVIDERS:
         typer.echo(f"Unknown provider: {provider}", err=True)
         raise typer.Exit(2)
     profile = _load_profile(profile_path)
+    chaos_config = _load_chaos(chaos) if chaos is not None else None
     settings = get_settings()
     if provider is not None:
         settings = settings.model_copy(update={"llm_provider": provider})
     configure_logging(settings.log_level)
 
-    result = asyncio.run(run_pipeline(profile, build_deps(settings)))
+    deps = build_deps(settings, chaos=chaos_config)
+    result = asyncio.run(run_pipeline(profile, deps))
     if as_json:
         typer.echo(result.model_dump_json(indent=2))
     else:
-        _print_summary(result)
+        _print_summary(result, chaos_config)
     raise typer.Exit(0 if result.report.success else 1)
 
 
@@ -88,9 +95,21 @@ def _load_profile(path: Path) -> ClientProfile:
         raise typer.Exit(2) from None
 
 
-def _print_summary(result: PipelineResult) -> None:
+def _load_chaos(path: Path) -> ChaosConfig:
+    """Read the chaos YAML. Exit 2 with the reason if the file is missing or invalid."""
+    try:
+        return load_chaos_config(path)
+    except ConfigurationError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from None
+
+
+def _print_summary(result: PipelineResult, chaos: ChaosConfig | None = None) -> None:
     """Print the agent table, the verdict and a short plan summary with rich."""
     console = Console()
+    if chaos is not None:
+        affected = len(chaos.agents) if chaos.enabled else 0
+        console.print(f"Chaos mode: {affected} agent(s) affected (seed={chaos.seed})")
     report = result.report
     table = Table(title="Agents")
     for column in ("Agent", "Status", "Attempts", "Duration ms", "Fallback", "Errors"):
