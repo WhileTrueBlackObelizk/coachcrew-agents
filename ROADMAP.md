@@ -71,7 +71,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 51. `feat(chaos): load chaos config from YAML and CLI flag --chaos`
 - [x] 52. `docs(examples): add chaos configs`
 - [x] 53. `test(failure): add failure matrix (each worker × each fault type)`
-- [ ] 54. `test(failure): add multi-fault and all-workers-down scenarios`
+- [x] 54. `test(failure): add multi-fault and all-workers-down scenarios`
 - [ ] 55. `test(failure): test planner failure produces clear non-silent error`
 - [ ] 56. `feat(scripts): add run_failure_matrix.py printing a status table from real runs`
 

@@ -15,6 +15,12 @@ from coachcrew.models.run_report import AgentStatus, RunReport
 logger = get_logger()
 # Worker statuses that mark the whole run as degraded in the report.
 DEGRADED_WORKER_STATUSES = {AgentStatus.DEGRADED, AgentStatus.FAILED, AgentStatus.TIMED_OUT}
+ALL_WORKERS_FAILED_ERROR = "all workers failed: no plan section could be produced"
+
+
+def _all_sections_unavailable(plan: FullPlan) -> bool:
+    """True when no worker produced any section, neither from the LLM nor from a template."""
+    return all(plan.section_sources.get(section) == "unavailable" for section in SECTIONS)
 
 
 class PipelineResult(BaseModel):
@@ -51,6 +57,9 @@ async def run_pipeline(
         )
         plan: FullPlan | None = state.get("plan")
         error = state.get("error")
+        if plan is not None and _all_sections_unavailable(plan):
+            # A plan without any section is not useful, so the run fails explicitly.
+            plan, error = None, ALL_WORKERS_FAILED_ERROR
         success = plan is not None and error is None
         agents = state.get("agent_records", {})
         worker_degraded = any(
