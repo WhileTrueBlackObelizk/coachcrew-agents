@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     max_retries: int = Field(default=2, ge=0, le=10)
     max_revision_rounds: int = Field(default=2, ge=0, le=5)
     llm_judge_enabled: bool = False
+    # per-agent circuit breaker (off by default; see docs/FAILURE_HANDLING.md)
+    circuit_breaker_enabled: bool = False
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr | None = None
     log_level: str = "INFO"

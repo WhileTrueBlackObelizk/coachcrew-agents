@@ -255,3 +255,17 @@ def test_build_deps_wraps_fallback_client_when_requested() -> None:
 
     assert deps.runtime is not None
     assert isinstance(deps.runtime.fallback_llm, ChaosLLMClient)
+
+
+def test_build_deps_circuit_breaker_is_off_by_default() -> None:
+    deps = build_deps(Settings(_env_file=None))
+
+    assert deps.runtime is not None
+    assert deps.runtime.use_circuit_breaker is False
+
+
+def test_build_deps_enables_circuit_breaker_from_settings() -> None:
+    deps = build_deps(Settings(_env_file=None, circuit_breaker_enabled=True))
+
+    assert deps.runtime is not None
+    assert deps.runtime.use_circuit_breaker is True

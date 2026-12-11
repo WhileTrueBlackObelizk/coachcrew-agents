@@ -87,8 +87,9 @@ See D-013 in `docs/DECISIONS.md`.
 `failure_threshold` (default 3) failures in a row it opens, and after `reset_timeout` (default 30 s) it lets one
 trial call through (half-open). An open breaker raises `CircuitOpenError` and logs `circuit_open`.
 
-**Current state:** the breaker is implemented and unit-tested, but `AgentRuntime.use_circuit_breaker` defaults
-to `False` and `graph/deps.py` does not turn it on. So the CLI and the API do not use the breaker today.
+**Current state:** the breaker is off by default. Set `CIRCUIT_BREAKER_ENABLED=true` in `.env` (or the environment)
+to turn it on; `graph/deps.py` passes the setting to `AgentRuntime.use_circuit_breaker`, so the CLI and the API
+then use it too.
 
 ## Chaos modes
 

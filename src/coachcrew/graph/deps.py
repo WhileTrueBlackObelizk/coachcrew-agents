@@ -39,5 +39,6 @@ def build_deps(settings: Settings, *, chaos: ChaosConfig | None = None) -> Graph
         fallback_llm=fallback_llm,
         retry_policy=RetryPolicy(max_attempts=settings.max_retries + 1),
         timeout_seconds=settings.agent_timeout_seconds,
+        use_circuit_breaker=settings.circuit_breaker_enabled,
     )
     return GraphDeps(runtime=runtime, llm=llm, settings=settings)
