@@ -90,7 +90,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 - [x] 66. `feat(scripts): add benchmark_parallel.py comparing parallel vs sequential wall time (measured only)`
 
 ## M9 — Docs, packaging, release
-- [ ] 67. `docs: write FAILURE_HANDLING.md (scenarios, policies, real example logs)`
+- [x] 67. `docs: write FAILURE_HANDLING.md (scenarios, policies, real example logs)`
 - [ ] 68. `docs: write ARCHITECTURE.md and finalize README with Mermaid diagrams`
 - [ ] 69. `docs: add README demo section (CLI output of a normal run and a chaos run)`
 - [ ] 70. `build: add Dockerfile and docker-compose`

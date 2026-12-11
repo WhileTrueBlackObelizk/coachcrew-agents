@@ -1,7 +1,7 @@
 # Failure matrix
 
-- Date: 2026-12-11 19:32:04 UTC
-- Git commit: d437ee2
+- Date: 2026-12-11 19:43:14 UTC
+- Git commit: 05e40ac
 - Provider: fake
 - Profile: examples/profiles/beginner.json
 - Agent timeout: 0.05 s, retry base delay: 0.01 s, max attempts per model: 3, hang fault: 1.0 s, slow fault delay: 0.01 s
