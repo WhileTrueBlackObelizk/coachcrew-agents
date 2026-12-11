@@ -85,3 +85,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** A failed or degraded run is hard to explain from the console output alone. The owner needs the plan and the report of a run after the fact, without a database.
 - **Decision:** Each CLI run writes `runs/<UTC timestamp>_<run_id>.json` with the plan and the report (`--no-save` turns it off). The file never contains the client profile, so `notes` cannot end up on disk through this path. The run_id is sanitized before it becomes part of the file name.
 - **Why:** One file per run is easy to read, diff and attach to a bug report. No extra dependency or storage is needed, and the `runs/` folder is git-ignored.
+
+## D-015 LangSmith tracing is an optional extra, switched on by environment variables
+
+- **Context:** The owner may want to see every LLM call of a run in a trace viewer. Tracing must not be required to run the project, and tests must stay offline.
+- **Decision:** `langsmith` is an optional extra named `tracing` (`uv sync --extra tracing`). `configure_tracing(settings)` is off by default. It sets `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` only when the flag and a non-empty key are both present, and it logs a warning when the key is missing. The key is never logged. LangGraph picks up the variables by itself.
+- **Why:** No code path changes, the default install stays small, and the behavior is testable with `monkeypatch` alone.

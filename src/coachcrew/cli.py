@@ -19,6 +19,7 @@ from coachcrew.logging_setup import configure_logging
 from coachcrew.models.plan import FullPlan
 from coachcrew.models.profile import ClientProfile
 from coachcrew.observability.report_writer import write_run_report
+from coachcrew.observability.tracing import configure_tracing
 from coachcrew.resilience.errors import ConfigurationError
 
 PROVIDERS: tuple[str, ...] = ("fake", "ollama", "anthropic", "openai")
@@ -61,6 +62,7 @@ def plan(
     if provider is not None:
         settings = settings.model_copy(update={"llm_provider": provider})
     configure_logging(settings.log_level)
+    configure_tracing(settings)
 
     deps = build_deps(settings, chaos=chaos_config)
     result = asyncio.run(run_pipeline(profile, deps))

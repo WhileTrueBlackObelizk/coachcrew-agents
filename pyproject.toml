@@ -19,6 +19,11 @@ dependencies = [
 [project.scripts]
 coachcrew = "coachcrew.cli:app"
 
+[project.optional-dependencies]
+tracing = [
+    "langsmith>=0.16.12",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
