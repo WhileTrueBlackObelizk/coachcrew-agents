@@ -50,7 +50,7 @@ def schema_prompt(schema: type[BaseModel]) -> str:
     )
 
 
-def _parse(text: str, schema: type[T]) -> T:  # noqa: UP047
+def _parse(text: str, schema: type[T]) -> T:
     """Extract, decode and validate one answer. Raises the taxonomy errors."""
     raw = extract_json(text)
     try:
@@ -82,7 +82,7 @@ def _repair_prompt(original: str, error: BaseException, bad_output: str) -> str:
     )
 
 
-async def complete_structured(  # noqa: UP047
+async def complete_structured(
     client: LLMClient, request: LLMRequest, schema: type[T]
 ) -> tuple[T, LLMResponse]:
     """Call the model and return a validated `schema` object plus the response that produced it.
