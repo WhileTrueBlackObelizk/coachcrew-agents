@@ -33,3 +33,11 @@ Plain-language notes on what was built and why. Written in German.
 - **Evaluator als festes Prüftor:** Die deterministischen Regeln entscheiden, ob ein Plan angenommen, zur Überarbeitung zurückgeschickt oder mit Warnungen akzeptiert wird. Nur Abschnitte aus einer Modellantwort bekommen Feedback, Vorlagen nicht.
 - **Begrenzte Überarbeitungsrunden:** Nach der letzten erlaubten Runde wird nicht mehr zurückgeschickt, sondern mit Warnungen akzeptiert. So endet die Schleife immer.
 - **Judge nur als Hinweis:** Der LLM-Judge bewertet Stimmigkeit und Verlauf, beeinflusst aber die Entscheidung nicht (siehe D-010). Die Regeln bleiben die einzige Torwache.
+
+## M4 — LangGraph
+
+- **Typisierter Zustand mit Reducern:** Der Graph-Zustand ist ein `TypedDict`. Parallele Worker schreiben in dieselben Felder, und Reducer (`merge_dicts`, `merge_records`) führen die Ergebnisse zusammen, statt sich gegenseitig zu überschreiben.
+- **Send für parallele Worker:** Der Router schickt pro Abschnitt ein `Send`-Paket. Training, Ernährung und Erholung laufen gleichzeitig, und der Aggregator wartet, bis alle fertig sind.
+- **Bedingte Kanten für Entscheidungen:** Nach dem Planer und nach dem Evaluator entscheidet eine Routing-Funktion, wohin es geht. Ein Fehler im Planer beendet den Lauf, und der Evaluator schickt nur die markierten Abschnitte zurück.
+- **Schleife mit fester Obergrenze:** Die Überarbeitung läuft höchstens zweimal. Danach wird mit Warnungen akzeptiert, sodass der Graph immer endet.
+- **Diagramm aus dem Code:** Das Mermaid-Diagramm wird aus dem kompilierten Graphen exportiert und nicht von Hand gezeichnet. So zeigt es immer den tatsächlich gebauten Ablauf.
