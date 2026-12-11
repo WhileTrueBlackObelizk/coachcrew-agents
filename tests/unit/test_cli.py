@@ -10,6 +10,12 @@ runner = CliRunner()
 PROFILE = Path("examples/profiles/beginner.json")
 
 
+@pytest.fixture(autouse=True)
+def _runs_in_tmp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """CLI runs save a report file; keep those files out of the repo's runs/ directory."""
+    monkeypatch.setenv("RUNS_DIR", str(tmp_path / "runs"))
+
+
 def test_plan_json_with_fake_provider_succeeds() -> None:
     result = runner.invoke(app, ["plan", str(PROFILE), "--provider", "fake", "--json"])
 
@@ -101,3 +107,19 @@ def test_plan_chaos_missing_file_exits_with_2(tmp_path: Path) -> None:
     result = runner.invoke(app, ["plan", str(PROFILE), "--chaos", str(tmp_path / "missing.yaml")])
 
     assert result.exit_code == 2
+
+
+def test_plan_saves_run_report_by_default(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["plan", str(PROFILE), "--provider", "fake"])
+
+    assert result.exit_code == 0, result.output
+    saved = list((tmp_path / "runs").glob("*.json"))
+    assert len(saved) == 1
+    assert "Run report saved" in result.output
+
+
+def test_plan_no_save_writes_nothing(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["plan", str(PROFILE), "--provider", "fake", "--no-save"])
+
+    assert result.exit_code == 0, result.output
+    assert not (tmp_path / "runs").exists()

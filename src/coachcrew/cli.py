@@ -18,6 +18,7 @@ from coachcrew.llm.chaos import ChaosConfig, load_chaos_config
 from coachcrew.logging_setup import configure_logging
 from coachcrew.models.plan import FullPlan
 from coachcrew.models.profile import ClientProfile
+from coachcrew.observability.report_writer import write_run_report
 from coachcrew.resilience.errors import ConfigurationError
 
 PROVIDERS: tuple[str, ...] = ("fake", "ollama", "anthropic", "openai")
@@ -46,6 +47,9 @@ def plan(
     chaos: Annotated[
         Path | None, typer.Option(help="YAML file with fault injection settings (chaos mode).")
     ] = None,
+    save: Annotated[
+        bool, typer.Option("--save/--no-save", help="Write the run report JSON to runs/.")
+    ] = True,
 ) -> None:
     """Create a plan for one client profile."""
     if provider is not None and provider not in PROVIDERS:
@@ -64,6 +68,10 @@ def plan(
         typer.echo(result.model_dump_json(indent=2))
     else:
         _print_summary(result, chaos_config)
+    if save:
+        saved = write_run_report(result, settings.runs_dir)
+        # In --json mode the path goes to stderr so stdout stays valid JSON.
+        typer.echo(f"Run report saved: {saved}", err=as_json)
     raise typer.Exit(0 if result.report.success else 1)
 
 
