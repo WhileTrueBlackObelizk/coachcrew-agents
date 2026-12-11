@@ -85,7 +85,7 @@ Tick an item (`[x]`) in the same commit that completes it. Work packages for exe
 ## M8 — API, human approval, extras
 - [x] 62. `feat(api): add FastAPI app with /health and POST /plan returning plan + RunReport`
 - [x] 63. `test(api): add API tests including a failing-worker request`
-- [ ] 64. `feat(graph): add optional human approval step with checkpointing (interrupt/resume)`
+- [x] 64. `feat(graph): add optional human approval step with checkpointing (interrupt/resume)`
 - [ ] 65. `test(graph): test approval, rejection and resume`
 - [ ] 66. `feat(scripts): add benchmark_parallel.py comparing parallel vs sequential wall time (measured only)`
 

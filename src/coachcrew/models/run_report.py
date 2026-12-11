@@ -50,3 +50,4 @@ class RunReport(BaseModel):
     revision_rounds: int = 0
     verdict: EvaluatorVerdict | None = None
     llm_calls: int = 0
+    approved: bool | None = None  # None when the run had no human approval step

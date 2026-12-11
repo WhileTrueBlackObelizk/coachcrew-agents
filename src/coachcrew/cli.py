@@ -1,18 +1,26 @@
 """Command line interface: `coachcrew plan` runs the pipeline, `coachcrew graph` exports it."""
 
 import asyncio
+import uuid
 from pathlib import Path
 from typing import Annotated
 
 import typer
+from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
 from coachcrew import __version__
 from coachcrew.config import get_settings
-from coachcrew.graph.deps import build_deps
-from coachcrew.graph.run import PipelineResult, run_pipeline
+from coachcrew.graph.approval import ApprovalDecision
+from coachcrew.graph.deps import GraphDeps, build_deps
+from coachcrew.graph.run import (
+    PipelineResult,
+    resume_pipeline,
+    run_pipeline,
+    start_pipeline_with_approval,
+)
 from coachcrew.graph.visualize import export_mermaid
 from coachcrew.llm.chaos import ChaosConfig, load_chaos_config
 from coachcrew.logging_setup import configure_logging
@@ -51,10 +59,16 @@ def plan(
     save: Annotated[
         bool, typer.Option("--save/--no-save", help="Write the run report JSON to runs/.")
     ] = True,
+    approve: Annotated[
+        bool, typer.Option("--approve", help="Ask for approval of the plan before it is released.")
+    ] = False,
 ) -> None:
     """Create a plan for one client profile."""
     if provider is not None and provider not in PROVIDERS:
         typer.echo(f"Unknown provider: {provider}", err=True)
+        raise typer.Exit(2)
+    if approve and as_json:
+        typer.echo("--approve cannot be combined with --json (the prompt needs stdout)", err=True)
         raise typer.Exit(2)
     profile = _load_profile(profile_path)
     chaos_config = _load_chaos(chaos) if chaos is not None else None
@@ -65,7 +79,13 @@ def plan(
     configure_tracing(settings)
 
     deps = build_deps(settings, chaos=chaos_config)
-    result = asyncio.run(run_pipeline(profile, deps))
+    if approve:
+        approved_result = _plan_with_approval(profile, deps)
+        if approved_result is None:
+            raise typer.Exit(1)
+        result = approved_result
+    else:
+        result = asyncio.run(run_pipeline(profile, deps))
     if as_json:
         typer.echo(result.model_dump_json(indent=2))
     else:
@@ -86,6 +106,21 @@ def graph(
     """Export the agent graph as a Mermaid diagram."""
     export_mermaid(out)
     typer.echo(f"Wrote {out}")
+
+
+def _plan_with_approval(profile: ClientProfile, deps: GraphDeps) -> PipelineResult | None:
+    """Run the plan, show it, ask the reviewer, then finish the run. None if no plan was made."""
+    checkpointer = InMemorySaver()
+    thread_id = uuid.uuid4().hex
+    payload = asyncio.run(start_pipeline_with_approval(profile, deps, checkpointer, thread_id))
+    if not payload["interrupted"]:
+        typer.echo(f"Run failed: {payload.get('error') or 'no plan produced'}", err=True)
+        return None
+    console = Console()
+    _print_plan_summary(console, FullPlan.model_validate(payload["plan"]))
+    approved = typer.confirm("Approve this plan?", default=False)
+    decision = ApprovalDecision(approved=approved)
+    return asyncio.run(resume_pipeline(decision, deps, checkpointer, thread_id))
 
 
 def _load_profile(path: Path) -> ClientProfile:

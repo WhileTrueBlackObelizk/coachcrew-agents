@@ -33,3 +33,9 @@ def route_after_evaluator(state: GraphState) -> list[Send] | str:
         return END
     pending = state.get("pending_feedback", {})
     return [Send(section, _payload(state, pending)) for section in SECTIONS if section in pending]
+
+
+def route_after_evaluator_with_approval(state: GraphState) -> list[Send] | str:
+    """Like route_after_evaluator, but a finished plan goes to the approval step, not END."""
+    result = route_after_evaluator(state)
+    return "approval" if result == END else result

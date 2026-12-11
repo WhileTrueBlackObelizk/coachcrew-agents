@@ -91,3 +91,11 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** The owner may want to see every LLM call of a run in a trace viewer. Tracing must not be required to run the project, and tests must stay offline.
 - **Decision:** `langsmith` is an optional extra named `tracing` (`uv sync --extra tracing`). `configure_tracing(settings)` is off by default. It sets `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` only when the flag and a non-empty key are both present, and it logs a warning when the key is missing. The key is never logged. LangGraph picks up the variables by itself.
 - **Why:** No code path changes, the default install stays small, and the behavior is testable with `monkeypatch` alone.
+
+## D-016 Human approval uses LangGraph interrupt() with an in-memory checkpointer
+
+- **Context:** The owner (trainer) must see a finished plan before it is released. The run has to pause, wait for an answer that may come much later, and resume without re-running the LLM calls.
+- **Decision:** With `build_graph(..., with_approval=True, checkpointer=...)` the evaluator's END branch goes to an `approval` node. That node calls `interrupt()` with the plan and verdict. `resume_pipeline` answers with `Command(resume=...)` and validates the answer as `ApprovalDecision`. Approved keeps the plan; rejected sets `error="plan rejected by reviewer: <comment>"`. `RunReport.approved` records the answer (`None` when no approval step ran). A missing checkpointer raises `ValueError`. Installed versions: langgraph 1.3.2, langgraph-checkpoint 4.3.2.
+- **Why:** `interrupt()` is the supported pause point of LangGraph. The state is saved per `thread_id`, so two reviews stay independent. The CLI uses `InMemorySaver`, so nothing is written to disk. Resuming an unknown or already finished thread raises `ValueError` instead of starting a new run.
+- **Known noise:** LangGraph 1.3 prints "Deserializing unregistered type" warnings when it reads our Pydantic models back from the checkpoint. The default serializer allows them. Setting `LANGGRAPH_STRICT_MSGPACK=true` would block them, so the warnings stay for now.
+- **Limit:** `started_at` in the report of a resumed run is the time of the resume call, not of the first run.

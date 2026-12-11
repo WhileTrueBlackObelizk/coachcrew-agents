@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, TypedDict
 
+from coachcrew.graph.approval import ApprovalDecision
 from coachcrew.models.plan import FullPlan, WorkerResult
 from coachcrew.models.planner import PlannerOutput
 from coachcrew.models.profile import ClientProfile
@@ -50,3 +51,4 @@ class GraphState(TypedDict, total=False):
     revision_round: int
     pending_feedback: dict[str, str]  # section -> feedback for the next revision round
     error: str | None
+    approval: ApprovalDecision | None  # set only when the graph is built with_approval=True
