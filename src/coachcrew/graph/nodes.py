@@ -160,6 +160,17 @@ def make_evaluator_node(deps: GraphDeps) -> NodeFn:
             round=verdict.round,
             violations=len(verdict.violations),
         )
-        return {"verdict": verdict}
+        if verdict.decision == "revise":
+            logger.info(
+                "revision_requested",
+                sections=sorted(verdict.feedback),
+                round=verdict.round + 1,
+            )
+            return {
+                "verdict": verdict,
+                "pending_feedback": verdict.feedback,
+                "revision_round": verdict.round + 1,
+            }
+        return {"verdict": verdict, "pending_feedback": {}}
 
     return evaluator_node

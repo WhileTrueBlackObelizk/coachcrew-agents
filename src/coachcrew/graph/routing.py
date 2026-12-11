@@ -24,3 +24,12 @@ def route_after_planner(state: GraphState) -> list[Send] | str:
     if state.get("error"):
         return END
     return [Send(section, _payload(state, {})) for section in SECTIONS]
+
+
+def route_after_evaluator(state: GraphState) -> list[Send] | str:
+    """Revise only the sections the evaluator flagged. Otherwise the run ends."""
+    verdict = state.get("verdict")
+    if verdict is None or verdict.decision != "revise":
+        return END
+    pending = state.get("pending_feedback", {})
+    return [Send(section, _payload(state, pending)) for section in SECTIONS if section in pending]

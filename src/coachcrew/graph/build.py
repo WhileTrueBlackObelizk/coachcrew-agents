@@ -13,7 +13,7 @@ from coachcrew.graph.nodes import (
     make_planner_node,
     make_worker_node,
 )
-from coachcrew.graph.routing import route_after_planner
+from coachcrew.graph.routing import route_after_evaluator, route_after_planner
 from coachcrew.graph.state import GraphState
 from coachcrew.models.plan import SECTIONS
 
@@ -43,5 +43,6 @@ def build_graph(
     for section in SECTIONS:
         builder.add_edge(section, "aggregator")
     builder.add_edge("aggregator", "evaluator")
-    builder.add_edge("evaluator", END)
+    # Revision loop: flagged sections go back to their worker, then through the aggregator again.
+    builder.add_conditional_edges("evaluator", route_after_evaluator, [*SECTIONS, END])
     return builder.compile(checkpointer=checkpointer)

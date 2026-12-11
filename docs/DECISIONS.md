@@ -61,3 +61,9 @@ Short records of small implementation decisions. Format: context, decision, why.
 - **Context:** The optional LLM judge scores soft criteria (coherence, progression over 4 weeks, clarity) that the deterministic rules cannot check.
 - **Decision:** `run_llm_judge` returns a `JudgeResult` (score 0..10 and comments). The evaluator stores it in the verdict, but the score never changes the decision and never triggers a revision. Only the rules decide.
 - **Why:** A model score is not reliable enough to block or revise a plan. Keeping the rules as the only gate makes the outcome reproducible and easy to explain.
+
+## D-011 Targeted revision via Send to the responsible worker only
+
+- **Context:** When the evaluator finds a rule violation, only one section is usually wrong. Re-running all three workers would cost LLM calls and could change sections that were already valid.
+- **Decision:** The evaluator returns feedback per section. The router sends a `Send` packet only to the workers named in that feedback, with the feedback in their input. Sections without feedback keep their previous result. At most 2 revision rounds (setting `max_revision_rounds`, default 2), then the plan is accepted with warnings.
+- **Why:** Fewer LLM calls, valid sections stay stable, and the report shows exactly which section was revised and how often.
