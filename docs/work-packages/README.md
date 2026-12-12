@@ -31,15 +31,14 @@ One WP = a few commits = roughly one ROADMAP block.
 
 1. **Context budget.** Read only: this file, [CONTRACTS.md](CONTRACTS.md), your own `WPxx.md`, and the
    source files your WP names or that you must change. Do not read other WP files. Do not dump large files.
-2. **Working directory:** `/home/user/coachcrew-agents`. Use `uv` for everything (`uv add`, `uv run ...`).
+2. **Working directory:** the repository root. Use `uv` for everything (`uv add`, `uv run ...`).
    Python 3.12.
 3. **Contracts are fixed.** Names, fields and signatures in CONTRACTS.md must be implemented exactly.
    You may add private helpers. If a contract is impossible, stop and report instead of improvising.
 4. **One commit per listed step**, in the listed order, with exactly the listed message (Conventional
-   Commits, English). Every commit message ends with a blank line and these two trailer lines:
+   Commits, English). Every commit message ends with a blank line and this trailer line:
    ```
    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
-   Claude-Session: https://claude.ai/code/session_012JiDVSvKLHxGmAvN6omrNW
    ```
    Use `git commit -F <file>` or a heredoc so the trailers are preserved.
 5. **Checks before EVERY commit** (from WP01 on), all must be green:
