@@ -1,15 +1,37 @@
 # coachcrew-agents
 
+[![CI](https://github.com/WhileTrueBlackObelizk/coachcrew-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/WhileTrueBlackObelizk/coachcrew-agents/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![LangGraph](https://img.shields.io/badge/LangGraph-orchestration-1C3C3C)
+
 A multi-agent pipeline built with **LangGraph** that turns a client profile into a 4-week training,
 nutrition and recovery plan. It is built to **survive failures visibly**: a planner, three parallel workers,
 an evaluator with deterministic rules, and a resilience wrapper around every agent call that adds timeouts,
 retries with backoff, a fallback model and a deterministic template. Fault injection (chaos mode) proves it:
 every failure is injected on purpose, and the `RunReport` shows what happened to each agent.
 
+## Highlights
+
+- **Resilience wrapper:** every agent call goes through one `run_agent` wrapper with a per-attempt timeout, retries
+  with exponential backoff and jitter, a fallback model and a deterministic template.
+- **Chaos mode:** timeout, exception, rate-limit, invalid JSON, schema-violation, empty and slow faults are injected
+  from YAML scenarios, either by failing the first N attempts or from a seed, so every failure is reproducible.
+- **Graceful degradation:** a failing worker does not sink the plan. The `RunReport` gives each agent a status
+  (`ok`, `retried_ok`, `fallback_used`, `degraded`, `failed`, `timed_out`), and the plan is still delivered.
+- **Targeted evaluator loop:** deterministic rules flag sections, and only the flagged section goes back to its
+  worker, for at most 2 revision rounds.
+- **Human-in-the-loop approval:** an optional approval step uses LangGraph checkpointing (interrupt and resume),
+  tested for approval, rejection and resume.
+- **Offline tests:** the suite needs no keys and no network (`FakeLLMClient`, injectable clocks and sleeps); live
+  tests are opt-in.
+- **Measured quality:** 488 tests pass and total coverage is 97% (measured 2026-12-12 with
+  `uv run pytest --cov=coachcrew -q`; the CI gate is 85 %).
+
 > **Disclaimer:** Educational demo, not medical or nutrition advice. The example profiles are fictional.
 
-**Status:** milestones M0 to M8 are done, M9 (Docker, CI coverage, costs, release) is in progress.
-See [ROADMAP.md](ROADMAP.md).
+**Status:** v1.0.0 is released and milestones M0 to M9 are all done. See [ROADMAP.md](ROADMAP.md) and
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture
 
@@ -111,7 +133,8 @@ Both runs use the offline fake provider (no keys, no network). The output is the
 `coachcrew plan` (stdout), copied verbatim with `COLUMNS=100` and `NO_COLOR=1`. The JSON log lines on stderr
 are left out. `Duration ms` differs from run to run.
 
-Demo GIF: coming soon (see [docs/DEMO.md](docs/DEMO.md)).
+No recording is included yet. The text output below is copied from real runs; how to record a GIF is described in
+[docs/DEMO.md](docs/DEMO.md).
 
 ### Before: a normal run
 
@@ -190,6 +213,19 @@ results/         generated outputs of the scripts
 docs/            spec, architecture, failure handling, decisions, observability, learning notes
 ```
 
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Language and tooling | Python 3.12, uv (lock file committed), hatchling build |
+| Orchestration | LangGraph: typed state, parallel workers, revision loop, checkpointed approval |
+| Models and config | Pydantic v2, pydantic-settings |
+| LLM access | httpx (Ollama and hosted API clients), offline fake provider by default |
+| Logging and tracing | structlog (JSON logs with redaction), optional LangSmith tracing |
+| API and CLI | FastAPI with uvicorn, Typer with Rich |
+| Quality | pytest with coverage gate, ruff, mypy in strict mode |
+| Delivery | Docker and docker-compose, GitHub Actions CI |
+
 ## Failure matrix
 
 Every worker times out, crashes or returns bad output in turn. "transient" means the first call of the
@@ -262,6 +298,15 @@ FakeLLM runs measure the pipeline logic, not model quality.
 - [docs/LEARNING_NOTES.md](docs/LEARNING_NOTES.md): plain-language notes on what was built and why (German)
 - [examples/chaos/README.md](examples/chaos/README.md): the chaos scenarios
 
+## How this repo was built
+
+The project was planned as a numbered roadmap ([ROADMAP.md](ROADMAP.md)) and split into small, self-contained
+work packages with fixed shared contracts ([docs/work-packages/README.md](docs/work-packages/README.md)). Each
+package was implemented in small Conventional Commits, and all checks (ruff, mypy, pytest) had to be green before
+every commit. AI pair-programming assistance (Claude) was used during the build. Design decisions are recorded in
+[docs/DECISIONS.md](docs/DECISIONS.md), and plain-language learning notes (in German) are in
+[docs/LEARNING_NOTES.md](docs/LEARNING_NOTES.md).
+
 ## Costs
 
 Model calls can cost money when you use a hosted provider. The default provider is `fake`, which makes no calls.
@@ -279,6 +324,11 @@ nutrition or training advice**. Check any plan with a qualified professional bef
 - The example profiles are fictional. No real client data is used or stored.
 - The parallel benchmark uses simulated latency (see `results/benchmark_parallel.md`).
 - The circuit breaker is off by default. Set `CIRCUIT_BREAKER_ENABLED=true` to use it in the CLI and the API.
+
+## Author
+
+**Suren Frey**: career changer to software development (Fachinformatiker Anwendungsentwicklung in training).
+[GitHub](https://github.com/WhileTrueBlackObelizk)
 
 ## License
 
